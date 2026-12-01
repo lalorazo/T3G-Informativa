@@ -2,17 +2,28 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>T3G - Mi Sistema</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ARGOSVISION - Panel Cliente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#08b6d4">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ARGOSVISION">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+
     <style>
         :root {
             --bg-primary: #020617;
-            --bg-section: #0f172a;
+            --bg-sidebar: #0f172a;
             --bg-card: #1e293b;
+            --bg-section: #0f172a;
             --accent-primary: #08b6d4;
             --accent-secondary: #3b82f6;
             --text-primary: #f1f5f9;
@@ -20,451 +31,1862 @@
             --text-muted: #94a3b8;
             --border-color: #334155;
             --success: #10b981;
+            --warning: #f59e0b;
             --danger: #ef4444;
         }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
         }
-        
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-secondary);
-        }
-        
-        nav {
-            background-color: rgba(2, 6, 23, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            border-bottom: 1px solid var(--border-color);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-        }
-        
-        .nav-container {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
         }
-        
+
+        /* ============ SIDEBAR (desktop) ============ */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top);
+        }
+
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); }
+
         .logo-text {
-            font-size: 1.75rem;
+            font-size: 1.5rem;
             font-weight: 800;
             background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
         }
-        
-        .user-info {
+
+        .user-profile {
+            padding: 1.5rem;
             display: flex;
             align-items: center;
             gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
         }
-        
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .nav-menu { flex: 1; padding: 1rem 0; overflow-y: auto; }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            min-height: 48px;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+
+        .nav-item.active {
+            background: rgba(8, 182, 212, 0.1);
+            color: var(--accent-primary);
+            border-left-color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .nav-item i { font-size: 1.2rem; width: 24px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
         .logout-btn {
+            width: 100%;
             background: none;
             border: 1px solid var(--border-color);
             color: var(--text-primary);
-            padding: 0.5rem 1rem;
+            padding: 0.75rem;
             border-radius: 0.5rem;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 44px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s;
         }
-        
-        .logout-btn:hover {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
+
+        .logout-btn:hover { background: var(--danger); border-color: var(--danger); }
+
+        /* ============ MAIN ============ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            min-width: 0;
         }
-        
-        .dashboard {
-            padding-top: 100px;
-            padding-bottom: 2rem;
+
+        .topbar {
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
-        
-        .welcome-card {
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: 1rem;
-            padding: 2rem;
+
+        .page-title {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn-add {
+            background: var(--accent-primary);
             color: white;
-            margin-bottom: 2rem;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 44px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(8, 182, 212, 0.3);
         }
-        
+
+        .btn-add:hover { transform: translateY(-2px); background: var(--accent-secondary); }
+
+        .icon-btn {
+            position: relative;
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .notif-badge.show { display: flex; }
+
+        .content-section { padding: 2rem; display: none; }
+        .content-section.active { display: block; }
+
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
-        
+
         .stat-card {
-            background-color: var(--bg-card);
+            background: var(--bg-card);
             border-radius: 1rem;
             padding: 1.5rem;
             border: 1px solid var(--border-color);
         }
-        
+
         .stat-card i {
             font-size: 2rem;
             color: var(--accent-primary);
             margin-bottom: 1rem;
+            display: block;
         }
-        
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-        
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-        }
-        
-        .cameras-grid {
+
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--text-primary); }
+        .stat-label { color: var(--text-muted); font-size: 0.875rem; }
+
+        .devices-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 1.5rem;
-            margin-top: 1.5rem;
         }
-        
-        .camera-card {
-            background-color: var(--bg-card);
+
+        .device-card {
+            background: var(--bg-card);
             border-radius: 1rem;
             overflow: hidden;
             border: 1px solid var(--border-color);
         }
-        
+
         .camera-preview {
             height: 200px;
-            background-color: #0a0e1a;
+            background: #0a0e1a;
             position: relative;
-            overflow: hidden;
-        }
-        
-        .camera-preview::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, #1a3a5f, #0f172a);
-            animation: pulse 2s infinite;
-        }
-        
-        .camera-info {
-            padding: 1rem;
-            border-top: 1px solid var(--border-color);
-        }
-        
-        .sensors-list {
-            margin-top: 1.5rem;
-        }
-        
-        .sensor-item {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .camera-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        .expand-icon {
+            position: absolute;
+            color: white;
+            font-size: 2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+
+        .camera-preview:hover .expand-icon { opacity: 1; }
+
+        .device-info {
             padding: 1rem;
-            background-color: var(--bg-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            gap: 0.5rem;
+        }
+
+        .sensor-preview {
+            height: 150px;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .sensor-preview.safe { color: var(--success); }
+        .sensor-preview.alert { color: var(--danger); animation: pulse 1.5s infinite; }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-badge.safe { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-badge.alert { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .btn-delete {
+            background: none;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
+            flex-shrink: 0;
+        }
+
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: env(safe-area-inset-top);
+            max-width: 350px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 5px solid var(--success);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.error { border-left-color: var(--danger); }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid var(--border-color);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-content.wide { max-width: 600px; }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 { color: var(--text-primary); font-size: 1.25rem; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-primary);
+            color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .form-input:focus { outline: none; border-color: var(--accent-primary); }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-cancel, .btn-danger {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            min-height: 44px;
+        }
+
+        .btn-cancel {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-danger { background: var(--danger); color: white; border: none; font-weight: bold; }
+
+        /* Video modal */
+        .video-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            flex-direction: column;
+        }
+
+        .video-modal-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            border-bottom: 1px solid var(--border-color);
+            color: white;
+            padding-top: calc(1rem + env(safe-area-inset-top));
+        }
+
+        .video-modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .video-modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .video-modal-body img {
+            max-width: 100%;
+            max-height: 55vh;
+            border-radius: 0.5rem;
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            border: 1px solid var(--border-color);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .nav-arrow.left { left: 0.5rem; }
+        .nav-arrow.right { right: 0.5rem; }
+
+        .thumbnails-container {
+            display: flex;
+            gap: 10px;
+            padding: 1rem;
+            background: #0f172a;
+            border-top: 1px solid var(--border-color);
+            overflow-x: auto;
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+            justify-content: center;
+        }
+
+        .thumbnail {
+            width: 100px;
+            height: 60px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            opacity: 0.5;
+            flex-shrink: 0;
+        }
+
+        .thumbnail.active { border-color: var(--accent-primary); opacity: 1; }
+        .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Config */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .config-card {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .config-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .config-card-header i { font-size: 1.5rem; color: var(--accent-primary); }
+        .config-card-header h3 { color: var(--text-primary); font-size: 1.1rem; margin: 0; }
+
+        .btn-save {
+            width: 100%;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            min-height: 44px;
+        }
+
+        /* Notificaciones modal */
+        .notif-item {
+            background: var(--bg-section);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--border-color);
+        }
+
+        .notif-item.no-leida {
+            border-left-color: var(--accent-primary);
+            background: rgba(8, 182, 212, 0.05);
+        }
+
+        .notif-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .notif-item-header strong { color: var(--text-primary); font-size: 0.95rem; }
+        .notif-item-header small { color: var(--text-muted); font-size: 0.7rem; white-space: nowrap; }
+        .notif-item p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+        .notif-item button {
+            margin-top: 0.5rem;
+            background: none;
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 0.3rem 0.75rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+        }
+
+        /* Tickets */
+        .ticket-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ticket-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .ticket-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .ticket-card-header strong {
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .ticket-estado {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-weight: 600;
+        }
+
+        .ticket-estado.abierto { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .ticket-estado.en_proceso { background: rgba(8, 182, 212, 0.2); color: var(--accent-primary); }
+        .ticket-estado.cerrado { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+
+        .ticket-meta {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .chat-mensajes {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: var(--bg-primary);
+            border-radius: 0.5rem;
+        }
+
+        .chat-msg {
+            padding: 0.75rem;
             border-radius: 0.5rem;
             margin-bottom: 0.5rem;
-            border: 1px solid var(--border-color);
         }
-        
-        .sensor-status {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: #10b981;
+
+        .chat-msg.mio {
+            background: rgba(8, 182, 212, 0.1);
+            border-left: 3px solid var(--accent-primary);
+            margin-left: 2rem;
         }
-        
-        .loading {
-            text-align: center;
-            padding: 2rem;
+
+        .chat-msg.otro {
+            background: var(--bg-section);
+            border-left: 3px solid var(--accent-secondary);
+            margin-right: 2rem;
+        }
+
+        .chat-msg .autor {
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .chat-msg .texto {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .chat-msg .fecha {
             color: var(--text-muted);
+            font-size: 0.7rem;
         }
-        
-        .error-message {
-            color: var(--danger);
-            text-align: center;
-            padding: 2rem;
-            background-color: var(--bg-card);
-            border-radius: 1rem;
-            border: 1px solid var(--border-color);
-            margin: 2rem 0;
-        }
-        
+
         @keyframes pulse {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
         }
-        
-        @media (max-width: 768px) {
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            .sidebar {
+                order: 2;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-top: 1px solid var(--border-color);
+                padding-top: 0;
+                padding-bottom: env(safe-area-inset-bottom);
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+            }
+
+            .sidebar-header,
+            .user-profile,
+            .sidebar-footer { display: none; }
+
+            .nav-menu { display: flex; padding: 0; overflow: visible; }
+
+            .nav-item {
+                flex: 1;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 0.25rem;
+                padding: 0.6rem 0.35rem;
+                border-left: none;
+                border-top: 2px solid transparent;
+                min-height: 58px;
+                font-size: 0.72rem;
+            }
+
+            .nav-item.active {
+                border-left: none;
+                border-top-color: var(--accent-primary);
+                background: transparent;
+            }
+
+            .nav-item i { font-size: 1.25rem; width: auto; }
+            .nav-item span { display: block; font-size: 0.7rem; }
+
+            .main-content { order: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+            .topbar {
+                padding: 0.85rem 1rem;
+                padding-top: calc(0.85rem + env(safe-area-inset-top));
+                gap: 0.5rem;
+            }
+
+            .page-title { font-size: 1.1rem; }
+            .btn-add { padding: 0.55rem 1rem; font-size: 0.8rem; }
+            .btn-add span { display: none; }
+
+            .content-section { padding: 1rem; }
+
             .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
             }
-            .cameras-grid {
-                grid-template-columns: 1fr;
+
+            .stat-card { padding: 1rem; border-radius: 0.75rem; }
+            .stat-card i { font-size: 1.5rem; margin-bottom: 0.5rem; }
+            .stat-value { font-size: 1.4rem; }
+            .stat-label { font-size: 0.72rem; }
+
+            .devices-grid { grid-template-columns: 1fr; gap: 0.85rem; }
+            .camera-preview { height: 180px; }
+            .device-card { border-radius: 0.75rem; }
+            .sensor-preview { height: 120px; font-size: 3rem; }
+
+            .config-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .config-card { padding: 1.25rem; border-radius: 0.75rem; }
+
+            .modal-content { padding: 1.5rem; }
+            .video-modal-body img { max-height: 40vh; }
+            .thumbnail { width: 80px; height: 50px; }
+            .nav-arrow { width: 40px; height: 40px; font-size: 1.1rem; }
+
+            .toast-container {
+                top: auto;
+                bottom: calc(80px + env(safe-area-inset-bottom));
+                left: 1rem;
+                right: 1rem;
+                max-width: none;
             }
+
+            .toast { transform: translateY(120%); padding: 0.85rem 1rem; font-size: 0.85rem; }
+            .toast.show { transform: translateY(0); }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .nav-item span { font-size: 0.65rem; }
+            .page-title { font-size: 1rem; }
         }
     </style>
 </head>
 <body>
-    <nav>
-        <div class="container nav-container">
-            <div class="logo-text">T3G</div>
-            <div class="user-info">
-                <span id="clienteNombre">Cargando...</span>
-                <button class="logout-btn" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i> Salir
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-text">ARGOSVISION</div>
+        </div>
+        <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">C</div>
+            <div>
+                <h4 id="clienteNombre" style="color: white; font-size: 0.9rem;">Cargando...</h4>
+                <p style="color: var(--text-muted); font-size: 0.75rem;">Cliente</p>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="switchTab('camaras', this)">
+                <i class="fas fa-video"></i><span>Cámaras</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('sensores', this)">
+                <i class="fas fa-door-open"></i><span>Sensores</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('soporte', this)">
+                <i class="fas fa-headset"></i><span>Soporte</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('configuracion', this)">
+                <i class="fas fa-cog"></i><span>Config</span>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1 class="page-title" id="pageTitle">
+                Cámaras
+                <!-- Chip de DEMO -->
+                <span id="rolChip" style="font-size:0.7rem; padding:0.2rem 0.6rem; border-radius:1rem; background:rgba(59,130,246,0.2); color:var(--accent-secondary); display:none;">
+                    DEMO
+                </span>
+            </h1>
+            <div class="topbar-actions">
+                <button class="icon-btn" onclick="abrirNotificaciones()" title="Notificaciones">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge" id="notifBadge">0</span>
+                </button>
+                <button class="btn-add" onclick="abrirModalCamara()" id="btnAddCamara">
+                    <i class="fas fa-plus"></i><span>Agregar</span>
+                </button>
+                <button class="icon-btn" onclick="logout()" id="btnLogoutMobile" style="display:none;">
+                    <i class="fas fa-sign-out-alt"></i>
                 </button>
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <div class="container dashboard">
-        <div id="errorContainer" class="error-message" style="display: none;"></div>
-        
-        <div class="welcome-card">
-            <h2>Bienvenido, <span id="clienteNombre2">Cliente</span></h2>
-            <p>Tu sistema de seguridad está activo y monitoreando tu propiedad 24/7.</p>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <i class="fas fa-video"></i>
-                <div class="stat-value" id="statsCamaras">0</div>
-                <div class="stat-label">Cámaras activas</div>
+        <!-- CÁMARAS -->
+        <div class="content-section active" id="section-camaras">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-video"></i>
+                    <div class="stat-value" id="statsCamaras">0</div>
+                    <div class="stat-label">Cámaras activas</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <i class="fas fa-fire"></i>
-                <div class="stat-value" id="statsGas">0</div>
-                <div class="stat-label">Sensores de gas</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-running"></i>
-                <div class="stat-value" id="statsMovimiento">0</div>
-                <div class="stat-label">Sensores movimiento</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-temperature-high"></i>
-                <div class="stat-value" id="statsCalor">0</div>
-                <div class="stat-label">Sensores de calor</div>
-            </div>
+            <div class="devices-grid" id="camerasGrid"></div>
         </div>
 
-        <h2><i class="fas fa-video"></i> Cámaras en vivo</h2>
-        <div class="cameras-grid" id="camerasGrid">
-            <div class="loading">Cargando cámaras...</div>
+        <!-- SENSORES -->
+        <div class="content-section" id="section-sensores">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-door-open"></i>
+                    <div class="stat-value" id="statsSensores">0</div>
+                    <div class="stat-label">Sensores activos</div>
+                </div>
+            </div>
+            <div class="devices-grid" id="sensoresGrid"></div>
         </div>
 
-        <h2 style="margin-top: 2rem;"><i class="fas fa-microchip"></i> Estado de sensores</h2>
-        <div class="sensors-list" id="sensorsList">
-            <div class="loading">Cargando sensores...</div>
+        <!-- SOPORTE -->
+        <div class="content-section" id="section-soporte">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-ticket-alt"></i>
+                    <div class="stat-value" id="statsTickets">0</div>
+                    <div class="stat-label">Mis Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-value" id="statsTicketsAbiertos">0</div>
+                    <div class="stat-label">Abiertos</div>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-card); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <h3 style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">
+                        <i class="fas fa-headset" style="color: var(--accent-primary);"></i> Mis Tickets
+                    </h3>
+                    <button class="btn-add" onclick="abrirModalTicket()" style="padding: 0.6rem 1rem;">
+                        <i class="fas fa-plus"></i><span>Nuevo Ticket</span>
+                    </button>
+                </div>
+                <div id="ticketsList">
+                    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Cargando...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURACIÓN -->
+        <div class="content-section" id="section-configuracion">
+            <div class="config-grid">
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <i class="fas fa-user-edit"></i><h3>Datos Personales</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Código (No editable)</label>
+                        <input type="text" id="configCodigo" class="form-input" disabled style="opacity: 0.5;">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo (No editable)</label>
+                        <input type="email" id="configEmail" class="form-input" disabled style="opacity: 0.5;">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="configNombre" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="configTelefono" class="form-input">
+                    </div>
+                    <button class="btn-save" onclick="guardarPerfil()">Guardar Cambios</button>
+                </div>
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <i class="fas fa-lock"></i><h3>Seguridad</h3>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+                        Cambia tu contraseña regularmente.
+                    </p>
+                    <div class="form-group">
+                        <label>Contraseña Actual</label>
+                        <input type="password" id="configPassActual" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Nueva Contraseña</label>
+                        <input type="password" id="configPassNueva" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar Contraseña</label>
+                        <input type="password" id="configPassConfirm" class="form-input">
+                    </div>
+                    <button class="btn-save" style="background: var(--accent-secondary);" onclick="cambiarContrasena()">
+                        Actualizar Contraseña
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Cámara -->
+    <div id="modalCamara" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Cámara</h3>
+                <button class="modal-close" onclick="cerrarModalCamara()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Ubicación</label>
+                <input type="text" id="inputUbicacionCamara" class="form-input" placeholder="Ej. Sala">
+            </div>
+            <div class="form-group">
+                <label>URL RTSP</label>
+                <input type="text" id="inputRTSP" class="form-input" placeholder="rtsp://...">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalCamara()">Cancelar</button>
+                <button class="btn-add" onclick="guardarCamara()">Guardar</button>
+            </div>
         </div>
     </div>
 
+    <!-- Modal Sensor -->
+    <div id="modalSensor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Sensor</h3>
+                <button class="modal-close" onclick="cerrarModalSensor()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Ubicación</label>
+                <input type="text" id="inputUbicacionSensor" class="form-input" placeholder="Ej. Puerta">
+            </div>
+            <div class="form-group">
+                <label>IP</label>
+                <input type="text" id="inputSensorIP" class="form-input" placeholder="192.168.1.XX">
+            </div>
+            <div class="form-group">
+                <label>Device ID</label>
+                <input type="text" id="inputSensorID" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Local Key</label>
+                <input type="password" id="inputSensorKey" class="form-input">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalSensor()">Cancelar</button>
+                <button class="btn-add" style="background: var(--accent-secondary);" onclick="guardarSensor()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Eliminar -->
+    <div id="modalEliminar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Eliminar</h3>
+                <button class="modal-close" onclick="cerrarModalEliminar()"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1.25rem;">
+                Desconectarás <strong id="deleteDeviceName" style="color: white;"></strong>.
+            </p>
+            <div class="form-group">
+                <label>Contraseña:</label>
+                <input type="password" id="deletePassword" class="form-input">
+                <p id="deleteError" style="color: var(--danger); font-size: 0.8rem; margin-top: 0.5rem; display: none;">
+                    Contraseña incorrecta
+                </p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalEliminar()">Cancelar</button>
+                <button class="btn-danger" onclick="confirmarEliminacion()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Notificaciones -->
+    <div id="notifModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> Notificaciones</h3>
+                <button class="modal-close" onclick="cerrarNotificaciones()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="notifLista">
+                <p style="text-align:center; color: var(--text-muted);">Cargando...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Ticket -->
+    <div id="modalTicket" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-headset"></i> Nuevo Ticket</h3>
+                <button class="modal-close" onclick="cerrarModalTicket()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Asunto *</label>
+                <input type="text" id="ticketAsunto" class="form-input" placeholder="Ej. Mi cámara no conecta">
+            </div>
+            <div class="form-group">
+                <label>Mensaje *</label>
+                <textarea id="ticketMensaje" class="form-input" placeholder="Describe el problema..." style="min-height: 120px;"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarModalTicket()">Cancelar</button>
+                <button class="btn-add" onclick="crearTicket()"><i class="fas fa-paper-plane"></i> Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalle Ticket -->
+    <div id="modalTicketDetalle" class="modal">
+        <div class="modal-content wide">
+            <div class="modal-header">
+                <h3 id="detalleAsuntoCliente">Ticket</h3>
+                <button class="modal-close" onclick="cerrarTicketDetalleCliente()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-mensajes" id="detalleMensajesCliente"></div>
+            <div class="form-group">
+                <label>Responder</label>
+                <textarea id="respuestaTicketCliente" class="form-input" placeholder="Escribe tu respuesta..." style="min-height: 80px;"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="cerrarTicketDetalleCliente()">Cerrar</button>
+                <button class="btn-add" onclick="responderTicketCliente()"><i class="fas fa-reply"></i> Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Video -->
+    <div id="videoModal" class="video-modal">
+        <div class="video-modal-header">
+            <h2 id="videoModalTitle">Video</h2>
+            <button class="video-modal-close" onclick="cerrarVideoModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="video-modal-body">
+            <img id="videoPrincipal" src="" alt="Video">
+            <div class="nav-arrow left" onclick="cambiarCamara(-1)"><i class="fas fa-chevron-left"></i></div>
+            <div class="nav-arrow right" onclick="cambiarCamara(1)"><i class="fas fa-chevron-right"></i></div>
+        </div>
+        <div class="thumbnails-container" id="thumbnailsContainer"></div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
     <script>
-        // Función segura para acceder a localStorage
-        function getLocalStorage(key) {
-            try {
-                return localStorage.getItem(key);
-            } catch (e) {
-                console.error('Error accediendo a localStorage:', e);
-                return null;
-            }
-        }
+        // ============================================
+        // CONFIGURACIÓN
+        // ============================================
+        const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000/api`;
 
-        function setLocalStorage(key, value) {
-            try {
-                localStorage.setItem(key, value);
-                return true;
-            } catch (e) {
-                console.error('Error guardando en localStorage:', e);
-                return false;
-            }
-        }
+        let clienteActual = null;
+        let misCamaras = [];
+        let misSensores = [];
+        let camaraActualIndex = 0;
+        let deviceAEliminar = null;
+        let ticketsCache = [];
+        let ticketClienteActualId = null;
 
-        // Verificar sesión al cargar
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('📄 Página de cliente cargada');
-            
-            // Verificar si localStorage está disponible
-            if (typeof localStorage === 'undefined') {
-                document.getElementById('errorContainer').style.display = 'block';
-                document.getElementById('errorContainer').textContent = 'Error: localStorage no está disponible';
-                return;
-            }
-            
-            const token = getLocalStorage('t3g_token');
-            const clienteData = getLocalStorage('t3g_cliente');
-            
-            console.log('🔍 Token:', token ? '✅ Existe' : '❌ No existe');
-            console.log('🔍 Cliente data:', clienteData ? '✅ Existe' : '❌ No existe');
-            
-            if (!token || !clienteData) {
-                console.log('❌ No hay sesión, redirigiendo a login...');
+        document.addEventListener('DOMContentLoaded', function () {
+            const token = localStorage.getItem('t3g_token');
+            const clienteData = localStorage.getItem('t3g_cliente');
+
+            if (!token || !clienteData) { window.location.href = '/'; return; }
+
+            try {
+                clienteActual = JSON.parse(clienteData);
+            } catch (e) {
+                localStorage.removeItem('t3g_token');
+                localStorage.removeItem('t3g_cliente');
                 window.location.href = '/';
                 return;
             }
-            
-            try {
-                const cliente = JSON.parse(clienteData);
-                console.log('✅ Cliente parseado:', cliente);
-                
-                // Mostrar nombre del cliente
-                document.getElementById('clienteNombre').textContent = cliente.nombre || 'Cliente';
-                document.getElementById('clienteNombre2').textContent = cliente.nombre || 'Cliente';
-                
-                // Verificar si tiene sensores
-                const sensores = cliente.sensores_asignados || [];
-                console.log('📊 Sensores encontrados:', sensores.length);
-                
-                if (sensores.length > 0) {
-                    mostrarSensores(sensores);
+
+            // 🚀 CAMBIO A: Validación de roles (cliente o demo)
+            if (!['cliente', 'demo'].includes(clienteActual.rol)) {
+                if (clienteActual.rol === 'admin') {
+                    window.location.href = '/admin.html';
                 } else {
-                    // Si no tiene sensores, usar datos de ejemplo según el kit
-                    console.log('⚠️ No hay sensores, usando datos de ejemplo para kit:', cliente.kit_adquirido);
-                    const sensoresEjemplo = obtenerSensoresPorKit(cliente.kit_adquirido);
-                    mostrarSensores(sensoresEjemplo);
+                    window.location.href = '/';
                 }
-                
-            } catch (error) {
-                console.error('❌ Error procesando datos:', error);
-                document.getElementById('errorContainer').style.display = 'block';
-                document.getElementById('errorContainer').textContent = 'Error al cargar los datos: ' + error.message;
-            }
-        });
-
-        function obtenerSensoresPorKit(kit) {
-            const sensores = {
-                'profesional': [
-                    {tipo: 'camara', identificador: 'CAM-001', ubicacion: 'Entrada'},
-                    {tipo: 'camara', identificador: 'CAM-002', ubicacion: 'Sala'},
-                    {tipo: 'camara', identificador: 'CAM-003', ubicacion: 'Cocina'},
-                    {tipo: 'camara', identificador: 'CAM-004', ubicacion: 'Patio'},
-                    {tipo: 'gas', identificador: 'GAS-001', ubicacion: 'Cocina'},
-                    {tipo: 'gas', identificador: 'GAS-002', ubicacion: 'Calentador'},
-                    {tipo: 'movimiento', identificador: 'MOV-001', ubicacion: 'Pasillo'},
-                    {tipo: 'movimiento', identificador: 'MOV-002', ubicacion: 'Entrada'},
-                    {tipo: 'calor', identificador: 'CAL-001', ubicacion: 'Cocina'},
-                    {tipo: 'calor', identificador: 'CAL-002', ubicacion: 'Calentador'}
-                ],
-                'residencial': [
-                    {tipo: 'camara', identificador: 'CAM-005', ubicacion: 'Entrada'},
-                    {tipo: 'camara', identificador: 'CAM-006', ubicacion: 'Sala'},
-                    {tipo: 'gas', identificador: 'GAS-003', ubicacion: 'Cocina'},
-                    {tipo: 'movimiento', identificador: 'MOV-003', ubicacion: 'Pasillo'},
-                    {tipo: 'calor', identificador: 'CAL-003', ubicacion: 'Cocina'}
-                ],
-                'empresarial': [
-                    {tipo: 'camara', identificador: 'CAM-007', ubicacion: 'Entrada'},
-                    {tipo: 'camara', identificador: 'CAM-008', ubicacion: 'Recepción'},
-                    {tipo: 'camara', identificador: 'CAM-009', ubicacion: 'Oficina 1'},
-                    {tipo: 'camara', identificador: 'CAM-010', ubicacion: 'Oficina 2'},
-                    {tipo: 'gas', identificador: 'GAS-004', ubicacion: 'Cocina'},
-                    {tipo: 'movimiento', identificador: 'MOV-004', ubicacion: 'Pasillo'},
-                    {tipo: 'calor', identificador: 'CAL-004', ubicacion: 'Cocina'}
-                ]
-            };
-            
-            return sensores[kit] || sensores['residencial'];
-        }
-
-        function mostrarSensores(sensores) {
-            console.log('📊 Mostrando sensores:', sensores);
-            
-            if (!sensores || sensores.length === 0) {
-                document.getElementById('camerasGrid').innerHTML = '<p style="color: var(--text-muted);">No hay cámaras configuradas</p>';
-                document.getElementById('sensorsList').innerHTML = '<p style="color: var(--text-muted);">No hay sensores configurados</p>';
                 return;
             }
-            
-            // Calcular estadísticas
-            const stats = {
-                camaras: sensores.filter(s => s.tipo === 'camara').length,
-                gas: sensores.filter(s => s.tipo === 'gas').length,
-                movimiento: sensores.filter(s => s.tipo === 'movimiento').length,
-                calor: sensores.filter(s => s.tipo === 'calor').length
-            };
-            
-            console.log('📈 Estadísticas:', stats);
-            
-            // Actualizar estadísticas
-            document.getElementById('statsCamaras').textContent = stats.camaras;
-            document.getElementById('statsGas').textContent = stats.gas;
-            document.getElementById('statsMovimiento').textContent = stats.movimiento;
-            document.getElementById('statsCalor').textContent = stats.calor;
-            
-            // Mostrar cámaras
-            const camaras = sensores.filter(s => s.tipo === 'camara');
-            const camerasGrid = document.getElementById('camerasGrid');
-            
-            if (camaras.length > 0) {
-                camerasGrid.innerHTML = camaras.map(cam => `
-                    <div class="camera-card">
-                        <div class="camera-preview"></div>
-                        <div class="camera-info">
-                            <h4>${cam.ubicacion || 'Sin ubicación'}</h4>
-                            <p style="color: var(--text-muted);">ID: ${cam.identificador || 'N/A'}</p>
-                            <p style="color: #10b981;"><i class="fas fa-circle"></i> En vivo</p>
-                        </div>
-                    </div>
-                `).join('');
-            } else {
-                camerasGrid.innerHTML = '<p style="color: var(--text-muted);">No hay cámaras configuradas</p>';
+
+            document.getElementById('clienteNombre').textContent = clienteActual.nombre || 'Cliente';
+            document.getElementById('userAvatar').textContent = (clienteActual.nombre || 'C').charAt(0).toUpperCase();
+
+            // 🚀 CAMBIO B: Mostrar chip si es DEMO
+            if (clienteActual.rol === 'demo') {
+                document.getElementById('rolChip').style.display = 'inline-block';
             }
-            
-            // Mostrar otros sensores
-            const otrosSensores = sensores.filter(s => s.tipo !== 'camara');
-            const sensorsList = document.getElementById('sensorsList');
-            
-            if (otrosSensores.length > 0) {
-                sensorsList.innerHTML = otrosSensores.map(sensor => {
-                    let icono = 'fa-microchip';
-                    if (sensor.tipo === 'gas') icono = 'fa-fire';
-                    else if (sensor.tipo === 'movimiento') icono = 'fa-running';
-                    else if (sensor.tipo === 'calor') icono = 'fa-temperature-high';
-                    
-                    return `
-                        <div class="sensor-item">
-                            <div style="display: flex; align-items: center; gap: 1rem;">
-                                <i class="fas ${icono}" style="color: var(--accent-primary);"></i>
-                                <div>
-                                    <strong>${sensor.ubicacion || 'Sin ubicación'}</strong>
-                                    <p style="color: var(--text-muted);">${sensor.tipo || 'Sensor'} - ${sensor.identificador || 'N/A'}</p>
-                                </div>
-                            </div>
-                            <div class="sensor-status"></div>
-                        </div>
-                    `;
-                }).join('');
-            } else {
-                sensorsList.innerHTML = '<p style="color: var(--text-muted);">No hay sensores configurados</p>';
+
+            if (window.innerWidth <= 900) {
+                document.getElementById('btnLogoutMobile').style.display = 'flex';
+            }
+
+            cargarDispositivos();
+            cargarNotificaciones();
+            setTimeout(cargarTickets, 500);
+
+            setInterval(verificarSensores, 5000);
+            setInterval(cargarNotificaciones, 30000);
+        });
+
+        window.addEventListener('resize', () => {
+            const btn = document.getElementById('btnLogoutMobile');
+            if (btn) btn.style.display = window.innerWidth <= 900 ? 'flex' : 'none';
+        });
+
+        // ============================================
+        // NAVEGACIÓN
+        // ============================================
+        function switchTab(tab, element) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`section-${tab}`).classList.add('active');
+
+            const titles = {
+                'camaras': 'Cámaras',
+                'sensores': 'Sensores',
+                'soporte': 'Soporte',
+                'configuracion': 'Configuración'
+            };
+            document.getElementById('pageTitle').innerHTML = titles[tab] + (clienteActual.rol === 'demo' ? ' <span id="rolChip" style="font-size:0.7rem; padding:0.2rem 0.6rem; border-radius:1rem; background:rgba(59,130,246,0.2); color:var(--accent-secondary); display:inline-block;">DEMO</span>' : '');
+
+            const btnContainer = document.querySelector('.topbar-actions');
+            const bell = `<button class="icon-btn" onclick="abrirNotificaciones()" title="Notificaciones"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>`;
+            const logoutBtn = `<button class="icon-btn" onclick="logout()" id="btnLogoutMobile" style="display:none;"><i class="fas fa-sign-out-alt"></i></button>`;
+
+            let addBtn = '';
+            if (tab === 'camaras') {
+                addBtn = `<button class="btn-add" onclick="abrirModalCamara()"><i class="fas fa-plus"></i><span>Agregar</span></button>`;
+            } else if (tab === 'sensores') {
+                addBtn = `<button class="btn-add" style="background: var(--accent-secondary);" onclick="abrirModalSensor()"><i class="fas fa-plus"></i><span>Agregar</span></button>`;
+            }
+
+            btnContainer.innerHTML = `${bell}${addBtn}${logoutBtn}`;
+
+            if (window.innerWidth <= 900) {
+                const lb = document.getElementById('btnLogoutMobile');
+                if (lb) lb.style.display = 'flex';
+            }
+
+            cargarNotificaciones();
+
+            if (tab === 'configuracion') cargarDatosPerfil();
+            if (tab === 'soporte') cargarTickets();
+        }
+
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            const icono = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icono}"></i><span>${mensaje}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ============================================
+        // DISPOSITIVOS
+        // ============================================
+        function cargarDispositivos() {
+            const clienteFresco = JSON.parse(localStorage.getItem('t3g_cliente'));
+            const dispositivos = clienteFresco.dispositivos_asignados || [];
+
+            misCamaras = dispositivos.filter(d => d.tipo === 'camara');
+            misSensores = dispositivos.filter(d => d.tipo === 'sensor_puerta');
+
+            document.getElementById('statsCamaras').textContent = misCamaras.length;
+            document.getElementById('statsSensores').textContent = misSensores.length;
+
+            renderizarCamaras();
+            renderizarSensores();
+        }
+
+        function renderizarCamaras() {
+            const grid = document.getElementById('camerasGrid');
+            if (misCamaras.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;background:var(--bg-card);border-radius:1rem;border:1px dashed var(--border-color);"><i class="fas fa-video-slash" style="font-size:2.5rem;color:var(--text-muted);margin-bottom:1rem;display:block;"></i><p style="color:var(--text-muted);">No hay cámaras conectadas.</p></div>`;
+                return;
+            }
+            grid.innerHTML = '';
+            misCamaras.forEach((cam, index) => {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+
+                const preview = document.createElement('div');
+                preview.className = 'camera-preview';
+                preview.onclick = () => abrirVideoModal(index);
+
+                const img = document.createElement('img');
+                img.src = `${API_BASE}/camaras/video_feed/${cam.id}`;
+                img.onerror = function () {
+                    this.style.display = 'none';
+                    this.parentElement.innerHTML = '<i class="fas fa-video-slash" style="font-size:2.5rem;color:#475569"></i>';
+                };
+                preview.appendChild(img);
+
+                const expand = document.createElement('i');
+                expand.className = 'fas fa-expand expand-icon';
+                preview.appendChild(expand);
+
+                card.appendChild(preview);
+
+                const info = document.createElement('div');
+                info.className = 'device-info';
+
+                const infoDiv = document.createElement('div');
+                const h4 = document.createElement('h4');
+                h4.style.cssText = 'color:var(--text-primary);font-size:0.95rem;';
+                h4.textContent = cam.ubicacion || 'Cámara';
+                infoDiv.appendChild(h4);
+
+                const status = document.createElement('p');
+                status.style.cssText = 'color:var(--success);font-size:0.75rem;margin-top:3px;';
+                status.innerHTML = '<i class="fas fa-circle"></i> En línea';
+                infoDiv.appendChild(status);
+
+                info.appendChild(infoDiv);
+
+                const btnDel = document.createElement('button');
+                btnDel.className = 'btn-delete';
+                btnDel.innerHTML = '<i class="fas fa-trash"></i>';
+                btnDel.onclick = () => abrirModalEliminar(cam.id, cam.ubicacion || 'Cámara');
+                info.appendChild(btnDel);
+
+                card.appendChild(info);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderizarSensores() {
+            const grid = document.getElementById('sensoresGrid');
+            if (misSensores.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;background:var(--bg-card);border-radius:1rem;border:1px dashed var(--border-color);"><i class="fas fa-door-closed" style="font-size:2.5rem;color:var(--text-muted);margin-bottom:1rem;display:block;"></i><p style="color:var(--text-muted);">No hay sensores conectados.</p></div>`;
+                return;
+            }
+            grid.innerHTML = '';
+            misSensores.forEach(sensor => {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+
+                const preview = document.createElement('div');
+                preview.className = 'sensor-preview safe';
+                preview.id = `sensor-icon-${sensor.id}`;
+                preview.innerHTML = '<i class="fas fa-door-closed"></i>';
+                card.appendChild(preview);
+
+                const info = document.createElement('div');
+                info.className = 'device-info';
+
+                const infoDiv = document.createElement('div');
+                const h4 = document.createElement('h4');
+                h4.style.cssText = 'color:var(--text-primary);font-size:0.95rem;';
+                h4.textContent = sensor.ubicacion || 'Sensor';
+                infoDiv.appendChild(h4);
+
+                const status = document.createElement('div');
+                status.id = `sensor-status-${sensor.id}`;
+                status.className = 'status-badge safe';
+                status.style.marginTop = '5px';
+                status.innerHTML = '<i class="fas fa-shield-alt"></i> Seguro';
+                infoDiv.appendChild(status);
+
+                info.appendChild(infoDiv);
+
+                const btnDel = document.createElement('button');
+                btnDel.className = 'btn-delete';
+                btnDel.innerHTML = '<i class="fas fa-trash"></i>';
+                btnDel.onclick = () => abrirModalEliminar(sensor.id, sensor.ubicacion || 'Sensor');
+                info.appendChild(btnDel);
+
+                card.appendChild(info);
+                grid.appendChild(card);
+            });
+        }
+
+        async function verificarSensores() {
+            if (misSensores.length === 0) return;
+            for (let sensor of misSensores) {
+                try {
+                    const url = `${API_BASE}/sensores/puerta?ip=${sensor.ip}&id=${sensor.dev_id}&key=${sensor.key}`;
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    const iconElement = document.getElementById(`sensor-icon-${sensor.id}`);
+                    const statusElement = document.getElementById(`sensor-status-${sensor.id}`);
+                    if (data.puerta_abierta) {
+                        if (iconElement) { iconElement.className = 'sensor-preview alert'; iconElement.innerHTML = '<i class="fas fa-door-open"></i>'; }
+                        if (statusElement) { statusElement.className = 'status-badge alert'; statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ¡ABIERTA!'; }
+                    } else {
+                        if (iconElement) { iconElement.className = 'sensor-preview safe'; iconElement.innerHTML = '<i class="fas fa-door-closed"></i>'; }
+                        if (statusElement) { statusElement.className = 'status-badge safe'; statusElement.innerHTML = '<i class="fas fa-shield-alt"></i> Seguro'; }
+                    }
+                } catch (error) { console.error(`Error sensor ${sensor.id}:`, error); }
             }
         }
 
-        function logout() {
+        // ============================================
+        // NOTIFICACIONES
+        // ============================================
+        async function cargarNotificaciones() {
+            const token = localStorage.getItem('t3g_token');
+            if (!token) return;
             try {
-                localStorage.removeItem('t3g_token');
-                localStorage.removeItem('t3g_cliente');
-                console.log('✅ Sesión cerrada');
+                const res = await fetch(`${API_BASE}/notificaciones/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge && data.no_leidas > 0) {
+                    badge.textContent = data.no_leidas > 9 ? '9+' : data.no_leidas;
+                    badge.classList.add('show');
+                } else if (badge) {
+                    badge.classList.remove('show');
+                }
+            } catch (e) { console.error('Error notificaciones:', e); }
+        }
+
+        async function abrirNotificaciones() {
+            document.getElementById('notifModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            const lista = document.getElementById('notifLista');
+            lista.innerHTML = '<p style="text-align:center;color:var(--text-muted);">Cargando...</p>';
+
+            const token = localStorage.getItem('t3g_token');
+
+            try {
+                const res = await fetch(`${API_BASE}/notificaciones/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (!data.notificaciones || data.notificaciones.length === 0) {
+                    lista.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:2rem 0;">No tienes notificaciones.</p>';
+                    return;
+                }
+
+                lista.innerHTML = '';
+                data.notificaciones.forEach(n => {
+                    const item = document.createElement('div');
+                    item.className = 'notif-item' + (n.leida ? '' : ' no-leida');
+
+                    const header = document.createElement('div');
+                    header.className = 'notif-item-header';
+
+                    const titulo = document.createElement('strong');
+                    titulo.textContent = n.titulo || 'Sin título';
+                    header.appendChild(titulo);
+
+                    const fecha = document.createElement('small');
+                    fecha.textContent = n.fecha ? new Date(n.fecha).toLocaleString('es-MX') : '';
+                    header.appendChild(fecha);
+
+                    item.appendChild(header);
+
+                    const mensaje = document.createElement('p');
+                    mensaje.textContent = n.mensaje || '';
+                    item.appendChild(mensaje);
+
+                    if (!n.leida) {
+                        const btn = document.createElement('button');
+                        btn.textContent = 'Marcar como leída';
+                        btn.onclick = () => marcarLeida(n._id);
+                        item.appendChild(btn);
+                    }
+
+                    lista.appendChild(item);
+                });
             } catch (e) {
-                console.error('Error al cerrar sesión:', e);
+                lista.innerHTML = '<p style="text-align:center;color:var(--danger);">Error al cargar.</p>';
             }
+        }
+
+        async function marcarLeida(id) {
+            const token = localStorage.getItem('t3g_token');
+            await fetch(`${API_BASE}/notificaciones/${id}/leer`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            abrirNotificaciones();
+            cargarNotificaciones();
+        }
+
+        function cerrarNotificaciones() {
+            document.getElementById('notifModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================
+        // TICKETS DE SOPORTE
+        // ============================================
+        async function cargarTickets() {
+            const lista = document.getElementById('ticketsList');
+            try {
+                const res = await fetch(`${API_BASE}/soporte/`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('t3g_token')}` }
+                });
+                if (!res.ok) throw new Error('Error');
+                const tickets = await res.json();
+                ticketsCache = tickets || [];
+
+                const abiertos = tickets.filter(t => t.estado !== 'cerrado').length;
+                document.getElementById('statsTickets').textContent = tickets.length;
+                document.getElementById('statsTicketsAbiertos').textContent = abiertos;
+
+                if (tickets.length === 0) {
+                    lista.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 2rem;">No tienes tickets.</p>';
+                    return;
+                }
+
+                lista.innerHTML = '';
+                tickets.forEach(t => {
+                    const card = document.createElement('div');
+                    card.className = 'ticket-card';
+                    card.onclick = () => abrirTicketDetalleCliente(t._id);
+
+                    const header = document.createElement('div');
+                    header.className = 'ticket-card-header';
+
+                    const titulo = document.createElement('strong');
+                    titulo.textContent = t.asunto;
+                    header.appendChild(titulo);
+
+                    const estado = document.createElement('span');
+                    estado.className = `ticket-estado ${t.estado}`;
+                    estado.textContent = t.estado;
+                    header.appendChild(estado);
+
+                    card.appendChild(header);
+
+                    const meta = document.createElement('small');
+                    meta.className = 'ticket-meta';
+                    meta.textContent = `${new Date(t.fecha_creacion).toLocaleString('es-MX')} · ${t.mensajes?.length || 0} mensajes`;
+                    card.appendChild(meta);
+
+                    lista.appendChild(card);
+                });
+            } catch (e) {
+                lista.innerHTML = '<p style="color: var(--danger); text-align: center; padding: 2rem;">Error al cargar</p>';
+            }
+        }
+
+        function abrirModalTicket() {
+            document.getElementById('ticketAsunto').value = '';
+            document.getElementById('ticketMensaje').value = '';
+            document.getElementById('modalTicket').classList.add('active');
+        }
+
+        function cerrarModalTicket() {
+            document.getElementById('modalTicket').classList.remove('active');
+        }
+
+        async function crearTicket() {
+            const asunto = document.getElementById('ticketAsunto').value.trim();
+            const mensaje = document.getElementById('ticketMensaje').value.trim();
+            if (!asunto || !mensaje) {
+                mostrarNotificacion('Asunto y mensaje requeridos', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/soporte/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('t3g_token')}`
+                    },
+                    body: JSON.stringify({ asunto, mensaje })
+                });
+                if (!res.ok) throw new Error('Error');
+                mostrarNotificacion('Ticket creado', 'success');
+                cerrarModalTicket();
+                cargarTickets();
+            } catch (e) {
+                mostrarNotificacion('Error al crear', 'error');
+            }
+        }
+
+        async function abrirTicketDetalleCliente(ticketId) {
+            ticketClienteActualId = ticketId;
+            const ticket = ticketsCache.find(t => t._id === ticketId);
+            if (!ticket) return;
+
+            document.getElementById('detalleAsuntoCliente').textContent = ticket.asunto;
+            document.getElementById('respuestaTicketCliente').value = '';
+
+            const container = document.getElementById('detalleMensajesCliente');
+            container.innerHTML = '';
+
+            const yo = JSON.parse(localStorage.getItem('t3g_cliente'));
+
+            (ticket.mensajes || []).forEach(m => {
+                const div = document.createElement('div');
+                const esMio = m.autor_email === yo.email;
+                div.className = 'chat-msg ' + (esMio ? 'mio' : 'otro');
+
+                const autor = document.createElement('div');
+                autor.className = 'autor';
+                autor.textContent = `${m.autor_nombre} (${m.autor_rol})`;
+                div.appendChild(autor);
+
+                const texto = document.createElement('p');
+                texto.className = 'texto';
+                texto.textContent = m.mensaje;
+                div.appendChild(texto);
+
+                const fecha = document.createElement('small');
+                fecha.className = 'fecha';
+                fecha.textContent = new Date(m.fecha).toLocaleString('es-MX');
+                div.appendChild(fecha);
+
+                container.appendChild(div);
+            });
+
+            container.scrollTop = container.scrollHeight;
+            document.getElementById('modalTicketDetalle').classList.add('active');
+        }
+
+        function cerrarTicketDetalleCliente() {
+            document.getElementById('modalTicketDetalle').classList.remove('active');
+            ticketClienteActualId = null;
+        }
+
+        async function responderTicketCliente() {
+            if (!ticketClienteActualId) return;
+            const mensaje = document.getElementById('respuestaTicketCliente').value.trim();
+            if (!mensaje) {
+                mostrarNotificacion('Escribe mensaje', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/soporte/${ticketClienteActualId}/responder`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('t3g_token')}`
+                    },
+                    body: JSON.stringify({ mensaje })
+                });
+                if (!res.ok) throw new Error('Error');
+                mostrarNotificacion('Respuesta enviada', 'success');
+                await cargarTickets();
+                await abrirTicketDetalleCliente(ticketClienteActualId);
+            } catch (e) {
+                mostrarNotificacion('Error al enviar', 'error');
+            }
+        }
+
+        // ============================================
+        // CÁMARAS / SENSORES - MODALES
+        // ============================================
+        function abrirModalCamara() { document.getElementById('modalCamara').classList.add('active'); }
+        function cerrarModalCamara() {
+            document.getElementById('modalCamara').classList.remove('active');
+            document.getElementById('inputUbicacionCamara').value = '';
+            document.getElementById('inputRTSP').value = '';
+        }
+        function abrirModalSensor() { document.getElementById('modalSensor').classList.add('active'); }
+        function cerrarModalSensor() {
+            document.getElementById('modalSensor').classList.remove('active');
+            document.getElementById('inputUbicacionSensor').value = '';
+            document.getElementById('inputSensorIP').value = '';
+            document.getElementById('inputSensorID').value = '';
+            document.getElementById('inputSensorKey').value = '';
+        }
+
+        async function guardarCamara() {
+            const ubicacion = document.getElementById('inputUbicacionCamara').value;
+            const rtsp_url = document.getElementById('inputRTSP').value;
+            if (!rtsp_url) { mostrarNotificacion('La URL RTSP es obligatoria', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE}/camaras/agregar`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: clienteActual.email, rtsp_url: rtsp_url, ubicacion: ubicacion })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const nuevaCamara = { id: data.camara.identificador || data.camara.id, tipo: 'camara', ubicacion: ubicacion, rtsp_url: rtsp_url };
+                    clienteActual.dispositivos_asignados = clienteActual.dispositivos_asignados || [];
+                    clienteActual.dispositivos_asignados.push(nuevaCamara);
+                    localStorage.setItem('t3g_cliente', JSON.stringify(clienteActual));
+                    cerrarModalCamara(); cargarDispositivos(); mostrarNotificacion('¡Cámara conectada!', 'success');
+                } else { mostrarNotificacion(data.error || 'Error al guardar', 'error'); }
+            } catch (error) { mostrarNotificacion('Error de conexión', 'error'); }
+        }
+
+        async function guardarSensor() {
+            const ubicacion = document.getElementById('inputUbicacionSensor').value;
+            const ip = document.getElementById('inputSensorIP').value;
+            const dev_id = document.getElementById('inputSensorID').value;
+            const key = document.getElementById('inputSensorKey').value;
+            if (!ip || !dev_id || !key) { mostrarNotificacion('Todos los campos son obligatorios', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE}/sensores/agregar`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: clienteActual.email, ubicacion, ip, dev_id, key })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const nuevoSensor = { id: data.sensor.id, tipo: 'sensor_puerta', ubicacion, ip, dev_id, key };
+                    clienteActual.dispositivos_asignados = clienteActual.dispositivos_asignados || [];
+                    clienteActual.dispositivos_asignados.push(nuevoSensor);
+                    localStorage.setItem('t3g_cliente', JSON.stringify(clienteActual));
+                    cerrarModalSensor(); cargarDispositivos(); mostrarNotificacion('¡Sensor conectado!', 'success');
+                } else { mostrarNotificacion(data.error || 'Error al guardar sensor', 'error'); }
+            } catch (error) { mostrarNotificacion('Error de conexión', 'error'); }
+        }
+
+        function abrirModalEliminar(id, nombre) {
+            deviceAEliminar = id;
+            document.getElementById('deleteDeviceName').textContent = nombre;
+            document.getElementById('deletePassword').value = '';
+            document.getElementById('deleteError').style.display = 'none';
+            document.getElementById('modalEliminar').classList.add('active');
+        }
+
+        function cerrarModalEliminar() {
+            document.getElementById('modalEliminar').classList.remove('active');
+            deviceAEliminar = null;
+        }
+
+        async function confirmarEliminacion() {
+            const password = document.getElementById('deletePassword').value;
+            const errorElement = document.getElementById('deleteError');
+            if (!password) { errorElement.textContent = "Ingresa tu contraseña."; errorElement.style.display = 'block'; return; }
+            try {
+                const authResponse = await fetch(`${API_BASE}/auth/verificar-password`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: clienteActual.email, password: password })
+                });
+                const authData = await authResponse.json();
+                if (!authData.success) { errorElement.textContent = "Contraseña incorrecta."; errorElement.style.display = 'block'; return; }
+                try { await fetch(`${API_BASE}/camaras/eliminar/${deviceAEliminar}`, { method: 'DELETE' }); } catch (e) {}
+                try { await fetch(`${API_BASE}/sensores/eliminar/${deviceAEliminar}`, { method: 'DELETE' }); } catch (e) {}
+                clienteActual.dispositivos_asignados = clienteActual.dispositivos_asignados.filter(d => d.id !== deviceAEliminar);
+                localStorage.setItem('t3g_cliente', JSON.stringify(clienteActual));
+                cerrarModalEliminar(); cargarDispositivos(); mostrarNotificacion('Dispositivo eliminado', 'success');
+            } catch (error) {
+                clienteActual.dispositivos_asignados = clienteActual.dispositivos_asignados.filter(d => d.id !== deviceAEliminar);
+                localStorage.setItem('t3g_cliente', JSON.stringify(clienteActual));
+                cerrarModalEliminar(); cargarDispositivos(); mostrarNotificacion('Dispositivo removido', 'success');
+            }
+        }
+
+        // ============================================
+        // PERFIL
+        // ============================================
+        function cargarDatosPerfil() {
+            document.getElementById('configCodigo').value = clienteActual.codigo_cliente || '';
+            document.getElementById('configEmail').value = clienteActual.email || '';
+            document.getElementById('configNombre').value = clienteActual.nombre || '';
+            document.getElementById('configTelefono').value = clienteActual.telefono || '';
+        }
+
+        async function guardarPerfil() {
+            const nombre = document.getElementById('configNombre').value;
+            const telefono = document.getElementById('configTelefono').value;
+            if (!nombre) { mostrarNotificacion('El nombre no puede estar vacío', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE}/auth/perfil/actualizar`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: clienteActual.email, nombre, telefono })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    clienteActual.nombre = nombre; clienteActual.telefono = telefono;
+                    localStorage.setItem('t3g_cliente', JSON.stringify(clienteActual));
+                    document.getElementById('clienteNombre').textContent = nombre;
+                    document.getElementById('userAvatar').textContent = nombre.charAt(0).toUpperCase();
+                    mostrarNotificacion('Perfil actualizado', 'success');
+                } else { mostrarNotificacion(data.error || 'Error al actualizar', 'error'); }
+            } catch (error) { mostrarNotificacion('Error de conexión', 'error'); }
+        }
+
+        async function cambiarContrasena() {
+            const actual = document.getElementById('configPassActual').value;
+            const nueva = document.getElementById('configPassNueva').value;
+            const confirmar = document.getElementById('configPassConfirm').value;
+            if (!actual || !nueva || !confirmar) { mostrarNotificacion('Llena todos los campos', 'error'); return; }
+            if (nueva !== confirmar) { mostrarNotificacion('Las contraseñas no coinciden', 'error'); return; }
+            if (nueva.length < 6) { mostrarNotificacion('Mínimo 6 caracteres', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE}/auth/perfil/cambiar-password`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: clienteActual.email, password_actual: actual, password_nueva: nueva })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    mostrarNotificacion('Contraseña actualizada. Vuelve a iniciar sesión.', 'success');
+                    document.getElementById('configPassActual').value = '';
+                    document.getElementById('configPassNueva').value = '';
+                    document.getElementById('configPassConfirm').value = '';
+                    setTimeout(() => logout(), 3000);
+                } else { mostrarNotificacion(data.error || 'Error al cambiar', 'error'); }
+            } catch (error) { mostrarNotificacion('Error de conexión', 'error'); }
+        }
+
+        // ============================================
+        // VIDEO MODAL (solo visualización, sin PTZ)
+        // ============================================
+        function abrirVideoModal(index) {
+            if (misCamaras.length === 0) return;
+            camaraActualIndex = index; actualizarVisor();
+            document.getElementById('videoModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarVideoModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('videoPrincipal').src = '';
+            document.body.style.overflow = '';
+        }
+
+        function cambiarCamara(direccion) {
+            camaraActualIndex += direccion;
+            if (camaraActualIndex >= misCamaras.length) camaraActualIndex = 0;
+            if (camaraActualIndex < 0) camaraActualIndex = misCamaras.length - 1;
+            actualizarVisor();
+        }
+
+        function actualizarVisor() {
+            const cam = misCamaras[camaraActualIndex];
+            document.getElementById('videoModalTitle').innerHTML = `<i class="fas fa-video"></i> ${cam.ubicacion || 'Cámara'}`;
+            document.getElementById('videoPrincipal').src = `${API_BASE}/camaras/video_feed/${cam.id}`;
+            const thumbContainer = document.getElementById('thumbnailsContainer');
+            thumbContainer.innerHTML = '';
+            misCamaras.forEach((c, i) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'thumbnail' + (i === camaraActualIndex ? ' active' : '');
+                thumb.onclick = () => seleccionarDesdeMiniatura(i);
+                const img = document.createElement('img');
+                img.src = `${API_BASE}/camaras/video_feed/${c.id}`;
+                img.alt = 'cam';
+                thumb.appendChild(img);
+                thumbContainer.appendChild(thumb);
+            });
+            document.querySelectorAll('.nav-arrow').forEach(f => f.style.display = misCamaras.length > 1 ? 'flex' : 'none');
+        }
+
+        function seleccionarDesdeMiniatura(index) { camaraActualIndex = index; actualizarVisor(); }
+
+        function logout() {
+            localStorage.removeItem('t3g_token');
+            localStorage.removeItem('t3g_cliente');
             window.location.href = '/';
+        }
+
+        // Cerrar modales con ESC
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                cerrarModalCamara();
+                cerrarModalSensor();
+                cerrarModalEliminar();
+                cerrarNotificaciones();
+                cerrarModalTicket();
+                cerrarTicketDetalleCliente();
+            }
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(r => console.log('✅ SW registrado:', r.scope))
+                    .catch(e => console.error('❌ SW error:', e));
+            });
         }
     </script>
 </body>

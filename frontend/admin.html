@@ -2,581 +2,1024 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>T3G - Panel Administrador</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ARGOSVISION - Panel Administrador</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --bg-primary: #020617;
-            --bg-section: #0f172a;
-            --bg-card: #1e293b;
-            --accent-primary: #08b6d4;
-            --accent-secondary: #3b82f6;
-            --text-primary: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
+            --bg-primary: #020617; --bg-section: #0f172a; --bg-card: #1e293b;
+            --accent-primary: #08b6d4; --accent-secondary: #3b82f6;
+            --text-primary: #f1f5f9; --text-secondary: #cbd5e1; --text-muted: #94a3b8;
+            --border-color: #334155; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
         }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-secondary);
-            line-height: 1.6;
+            font-family: 'Inter', sans-serif; background-color: var(--bg-primary);
+            color: var(--text-secondary); line-height: 1.6;
+            padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+            -webkit-tap-highlight-color: transparent;
         }
-        
         nav {
-            background-color: rgba(2, 6, 23, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            border-bottom: 1px solid var(--border-color);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
+            background-color: rgba(2, 6, 23, 0.95); backdrop-filter: blur(10px);
+            padding: 0.85rem 0; border-bottom: 1px solid var(--border-color);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            padding-top: calc(0.85rem + env(safe-area-inset-top));
         }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-        }
-        
-        .nav-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
         .logo-text {
-            font-size: 1.75rem;
-            font-weight: 800;
+            font-size: 1.5rem; font-weight: 800;
             background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            color: var(--text-primary);
+        .user-info { display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); }
+        .icon-btn {
+            background: none; border: 1px solid var(--border-color);
+            color: var(--text-primary); width: 40px; height: 40px;
+            border-radius: 0.5rem; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; font-size: 0.95rem; transition: all 0.3s;
         }
-        
+        .icon-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
         .logout-btn {
-            background: none;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s;
+            background: none; border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 0.5rem 1rem;
+            border-radius: 0.5rem; cursor: pointer; transition: all 0.3s;
+            font-family: inherit; font-size: 0.9rem; min-height: 40px;
         }
-        
-        .logout-btn:hover {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-        }
-        
-        .dashboard {
-            padding-top: 100px;
-            padding-bottom: 2rem;
-        }
-        
+        .logout-btn:hover { background-color: var(--danger); color: white; border-color: var(--danger); }
+        .dashboard { padding-top: 110px; padding-bottom: 2rem; }
         .welcome-card {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: 1rem;
-            padding: 2rem;
-            color: white;
-            margin-bottom: 2rem;
+            border-radius: 1rem; padding: 1.75rem; color: white; margin-bottom: 1.5rem;
         }
-        
+        .welcome-card h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .welcome-card p { margin-bottom: 0; }
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem; margin-bottom: 1.5rem;
         }
-        
         .stat-card {
-            background-color: var(--bg-card);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            border: 1px solid var(--border-color);
+            background-color: var(--bg-card); border-radius: 1rem;
+            padding: 1.25rem; border: 1px solid var(--border-color);
         }
-        
-        .stat-card i {
-            font-size: 2rem;
-            color: var(--accent-primary);
-            margin-bottom: 1rem;
-        }
-        
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-        
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-        }
-        
+        .stat-card i { font-size: 1.75rem; color: var(--accent-primary); margin-bottom: 0.75rem; display: block; }
+        .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+        .stat-label { color: var(--text-muted); font-size: 0.8rem; }
         .tabs {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1rem;
-        }
-        
-        .tab {
-            padding: 0.75rem 1.5rem;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .tab.active {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-            border-color: var(--accent-primary);
-        }
-        
-        .tab:hover {
-            border-color: var(--accent-primary);
-        }
-        
-        .table-container {
-            background-color: var(--bg-card);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            border: 1px solid var(--border-color);
+            display: flex; gap: 0.5rem; margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;
             overflow-x: auto;
         }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
+        .tab {
+            padding: 0.65rem 1.25rem; background-color: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 0.5rem;
+            cursor: pointer; transition: all 0.3s; color: var(--text-primary);
+            font-family: inherit; font-size: 0.9rem; white-space: nowrap;
         }
-        
+        .tab.active { background-color: var(--accent-primary); color: var(--bg-primary); border-color: var(--accent-primary); }
+        .tab:hover { border-color: var(--accent-primary); }
+        .table-container {
+            background-color: var(--bg-card); border-radius: 1rem;
+            padding: 1.25rem; border: 1px solid var(--border-color); overflow-x: auto;
+        }
+        .table-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap;
+        }
+        .table-header h3 { color: var(--text-primary); font-size: 1.1rem; margin: 0; }
+        .btn-primary {
+            background: var(--accent-primary); color: white; border: none;
+            padding: 0.6rem 1.2rem; border-radius: 0.5rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
+            font-family: inherit; font-size: 0.9rem; min-height: 44px; transition: all 0.3s;
+        }
+        .btn-primary:hover { background: var(--accent-secondary); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
         th {
-            text-align: left;
-            padding: 1rem;
-            color: var(--text-primary);
-            border-bottom: 2px solid var(--border-color);
+            text-align: left; padding: 0.85rem; color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color); font-size: 0.85rem; white-space: nowrap;
         }
-        
-        td {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-        
-        tr:hover {
-            background-color: rgba(255, 255, 255, 0.05);
-        }
-        
+        td { padding: 0.85rem; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+        tr:hover { background-color: rgba(255, 255, 255, 0.03); }
         .badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 1rem;
-            font-size: 0.875rem;
-            font-weight: 600;
+            padding: 0.2rem 0.65rem; border-radius: 1rem;
+            font-size: 0.75rem; font-weight: 600; display: inline-block;
         }
-        
-        .badge.admin {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-        }
-        
-        .badge.cliente {
-            background-color: var(--bg-section);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-        
-        .badge.pendiente {
-            background-color: var(--warning);
-            color: var(--bg-primary);
-        }
-        
-        .badge.enviado {
-            background-color: var(--success);
-            color: var(--bg-primary);
-        }
-        
+        .badge.admin { background-color: var(--accent-primary); color: var(--bg-primary); }
+        .badge.cliente { background-color: var(--bg-section); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .badge.demo { background-color: var(--accent-secondary); color: white; }
+        .badge.pendiente { background-color: var(--warning); color: var(--bg-primary); }
+        .badge.enviado { background-color: var(--success); color: var(--bg-primary); }
+        .badge.abierto { background-color: var(--warning); color: var(--bg-primary); }
+        .badge.en_proceso { background-color: var(--accent-primary); color: var(--bg-primary); }
+        .badge.cerrado { background-color: var(--bg-section); color: var(--text-muted); border: 1px solid var(--border-color); }
         .btn-small {
-            padding: 0.25rem 0.75rem;
-            border-radius: 0.25rem;
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-            border: none;
-            cursor: pointer;
-            font-size: 0.875rem;
+            padding: 0.35rem 0.75rem; border-radius: 0.35rem; border: none;
+            cursor: pointer; font-size: 0.8rem; font-family: inherit; min-height: 36px;
         }
-        
-        .btn-small:hover {
-            opacity: 0.9;
+        .btn-small.danger { background: var(--danger); color: white; }
+        .btn-small.success { background: var(--success); color: white; }
+        .btn-small.primary { background: var(--accent-primary); color: white; }
+        .btn-small:hover { opacity: 0.85; }
+        .loading { text-align: center; padding: 2rem; color: var(--text-muted); }
+        .error-message { color: var(--danger); text-align: center; padding: 1rem; }
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85); z-index: 2000;
+            align-items: center; justify-content: center; padding: 1rem;
+            backdrop-filter: blur(5px);
         }
-        
-        h2 {
-            color: var(--text-primary);
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--bg-card); border-radius: 1rem;
+            padding: 2rem; width: 100%; max-width: 500px;
+            border: 1px solid var(--border-color); max-height: 92vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 1.5rem;
         }
-        
-        h3 {
-            color: var(--text-primary);
-            margin-bottom: 1rem;
+        .modal-header h3 { color: var(--text-primary); font-size: 1.25rem; margin: 0; }
+        .modal-close {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 1.5rem; cursor: pointer; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
         }
-
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: var(--text-muted);
+        .modal-close:hover { color: var(--accent-primary); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block; margin-bottom: 0.4rem; color: var(--text-secondary);
+            font-size: 0.9rem; font-weight: 500;
         }
-
-        .error-message {
-            color: var(--danger);
-            text-align: center;
-            padding: 1rem;
+        .form-input {
+            width: 100%; padding: 0.75rem; background: var(--bg-primary);
+            color: white; border: 1px solid var(--border-color); border-radius: 0.5rem;
+            font-family: inherit; font-size: 16px;
         }
-        
-        .refresh-btn {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            margin-left: 1rem;
+        .form-input:focus { outline: none; border-color: var(--accent-primary); }
+        .modal-buttons {
+            display: flex; gap: 0.75rem; justify-content: flex-end;
+            margin-top: 1.5rem; flex-wrap: wrap;
         }
-        
-        .refresh-btn:hover {
+        .btn-cancel, .btn-danger, .btn-success {
+            padding: 0.75rem 1.5rem; border-radius: 0.5rem; cursor: pointer;
+            font-family: inherit; font-size: 0.9rem; min-height: 44px; border: none; font-weight: 600;
+        }
+        .btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .info-box {
+            background: rgba(8, 182, 212, 0.1); border: 1px solid rgba(8, 182, 212, 0.3);
+            border-radius: 0.5rem; padding: 0.85rem; font-size: 0.85rem;
+            color: var(--accent-primary); margin-bottom: 1rem;
+        }
+        .destinatarios-container {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 150px;
+            overflow-y: auto; padding: 0.5rem; background: var(--bg-primary);
+            border-radius: 0.5rem; border: 1px solid var(--border-color);
+        }
+        .destinatario-chip {
+            padding: 0.35rem 0.75rem; border-radius: 1rem;
+            background: var(--bg-section); border: 1px solid var(--border-color);
+            font-size: 0.85rem; cursor: pointer; transition: all 0.2s; user-select: none;
+        }
+        .destinatario-chip.selected {
+            background: var(--accent-primary); color: var(--bg-primary);
             border-color: var(--accent-primary);
         }
-        
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+            padding-top: env(safe-area-inset-top); max-width: 350px;
+        }
+        .toast {
+            background: var(--bg-card); color: var(--text-primary);
+            padding: 0.85rem 1.25rem; border-radius: 0.5rem;
+            border-left: 4px solid var(--success); box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 0.5rem;
+            transform: translateX(120%); transition: transform 0.3s ease-out; font-size: 0.9rem;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error { border-left-color: var(--danger); }
+        .chat-mensajes {
+            max-height: 400px; overflow-y: auto; margin-bottom: 1rem;
+            padding: 0.5rem; background: var(--bg-primary); border-radius: 0.5rem;
+        }
+        .chat-msg {
+            padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 0.5rem; font-size: 0.9rem;
+        }
+        .chat-msg.mio { background: rgba(8, 182, 212, 0.1); border-left: 3px solid var(--accent-primary); margin-left: 2rem; }
+        .chat-msg.otro { background: var(--bg-section); border-left: 3px solid var(--accent-secondary); margin-right: 2rem; }
+        .chat-msg .autor { font-size: 0.8rem; color: var(--accent-primary); font-weight: 600; margin-bottom: 0.25rem; }
+        .chat-msg .texto { margin: 0; color: var(--text-secondary); }
+        .chat-msg .fecha { color: var(--text-muted); font-size: 0.7rem; }
         @media (max-width: 768px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .tabs {
-                flex-wrap: wrap;
-            }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .stat-card { padding: 1rem; }
+            .stat-card i { font-size: 1.4rem; margin-bottom: 0.5rem; }
+            .stat-value { font-size: 1.4rem; }
+            .welcome-card { padding: 1.25rem; }
+            .welcome-card h2 { font-size: 1.2rem; }
+            .table-container { padding: 1rem; }
+            .modal-content { padding: 1.5rem; }
+            .logo-text { font-size: 1.15rem; }
+            .user-info span { display: none; }
+            .toast-container { left: 1rem; right: 1rem; max-width: none; }
         }
     </style>
 </head>
 <body>
-    <nav>
-        <div class="container nav-container">
-            <div class="logo-text">T3G Admin</div>
-            <div class="user-info">
-                <span id="adminNombre">Cargando...</span>
-                <button class="refresh-btn" onclick="refreshData()">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
-                <button class="logout-btn" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i> Salir
-                </button>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container dashboard">
-        <div class="welcome-card">
-            <h2>Panel de Administración</h2>
-            <p>Gestiona clientes, kits y solicitudes de demo desde aquí.</p>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <i class="fas fa-users"></i>
-                <div class="stat-value" id="totalClientes">0</div>
-                <div class="stat-label">Total Clientes</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-box"></i>
-                <div class="stat-value" id="totalKits">0</div>
-                <div class="stat-label">Kits</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-video"></i>
-                <div class="stat-value" id="totalCamaras">0</div>
-                <div class="stat-label">Cámaras</div>
-            </div>
-            <div class="stat-card">
-                <i class="fas fa-envelope"></i>
-                <div class="stat-value" id="totalDemos">0</div>
-                <div class="stat-label">Solicitudes</div>
-            </div>
-        </div>
-
-        <div class="tabs">
-            <div class="tab active" onclick="showTab('clientes')">Clientes</div>
-            <div class="tab" onclick="showTab('kits')">Kits</div>
-            <div class="tab" onclick="showTab('demos')">Solicitudes Demo</div>
-        </div>
-
-        <!-- Tabla de Clientes -->
-        <div id="tab-clientes" class="table-container">
-            <h3><i class="fas fa-users"></i> Lista de Clientes</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Nombre</th>
-                        <th>Email</th>
-                        <th>Teléfono</th>
-                        <th>Kit</th>
-                        <th>Rol</th>
-                    </tr>
-                </thead>
-                <tbody id="clientesTableBody">
-                    <tr><td colspan="6" class="loading">Cargando clientes...</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Tabla de Kits -->
-        <div id="tab-kits" class="table-container" style="display: none;">
-            <h3><i class="fas fa-box"></i> Kits de Seguridad</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Tipo</th>
-                        <th>Precio</th>
-                        <th>Cámaras</th>
-                        <th>Gas</th>
-                        <th>Movimiento</th>
-                        <th>Calor</th>
-                    </tr>
-                </thead>
-                <tbody id="kitsTableBody">
-                    <tr><td colspan="7" class="loading">Cargando kits...</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Tabla de Solicitudes Demo -->
-        <div id="tab-demos" class="table-container" style="display: none;">
-            <h3><i class="fas fa-envelope"></i> Solicitudes de Demo</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Nombre</th>
-                        <th>Email</th>
-                        <th>Teléfono</th>
-                        <th>Kit Interés</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody id="demosTableBody">
-                    <tr><td colspan="6" class="loading">Cargando solicitudes...</td></tr>
-                </tbody>
-            </table>
+<nav>
+    <div class="container nav-container">
+        <div class="logo-text">ARGOSVISION Admin</div>
+        <div class="user-info">
+            <span id="adminNombre">Cargando...</span>
+            <button class="icon-btn" onclick="refreshData()" title="Refrescar"><i class="fas fa-sync-alt"></i></button>
+            <button class="icon-btn" onclick="abrirModalNotificacion()" title="Notificar"><i class="fas fa-bell"></i></button>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</button>
         </div>
     </div>
+</nav>
 
-    <script>
-        // Configuración
-        const API_URL = 'http://localhost:5000/api';
-        
-        // Verificar sesión
-        const token = localStorage.getItem('t3g_token');
-        const adminData = localStorage.getItem('t3g_cliente');
-        
-        if (!token || !adminData) {
-            window.location.href = '/';
-        }
-        
-        const admin = JSON.parse(adminData);
-        
-        if (admin.rol !== 'admin') {
-            window.location.href = '/cliente.html';
-        }
-        
-        document.getElementById('adminNombre').textContent = admin.nombre;
-        
-        // Función para peticiones autenticadas
-        async function apiRequest(endpoint, method = 'GET') {
-            try {
-                const response = await fetch(`${API_URL}${endpoint}`, {
-                    method,
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                if (response.status === 401) {
-                    // Token expirado
-                    localStorage.removeItem('t3g_token');
-                    localStorage.removeItem('t3g_cliente');
-                    window.location.href = '/';
-                    return null;
-                }
-                
-                const data = await response.json();
-                
-                if (!response.ok) {
-                    throw new Error(data.error || 'Error en la petición');
-                }
-                
-                return data;
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        }
-        
-        // Cargar todos los datos
-        async function loadData() {
-            try {
-                // Cargar estadísticas
-                const stats = await apiRequest('/admin/stats');
-                if (stats) {
-                    document.getElementById('totalClientes').textContent = stats.total_clientes || 0;
-                    document.getElementById('totalKits').textContent = stats.total_kits || 0;
-                    document.getElementById('totalCamaras').textContent = stats.total_camaras || 0;
-                    document.getElementById('totalDemos').textContent = stats.solicitudes_pendientes || 0;
-                }
-                
-                // Cargar listas
-                await loadClientes();
-                await loadKits();
-                await loadDemos();
-                
-            } catch (error) {
-                console.error('Error cargando datos:', error);
-            }
-        }
-        
-        async function loadClientes() {
-            try {
-                const clientes = await apiRequest('/admin/clientes');
-                
-                const tbody = document.getElementById('clientesTableBody');
-                
-                if (!clientes || clientes.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="loading">No hay clientes registrados</td></tr>';
-                    return;
-                }
-                
-                tbody.innerHTML = clientes.map(c => `
-                    <tr>
-                        <td>${c.codigo_cliente || 'N/A'}</td>
-                        <td>${c.nombre || 'N/A'}</td>
-                        <td>${c.email || 'N/A'}</td>
-                        <td>${c.telefono || 'N/A'}</td>
-                        <td>${c.kit_adquirido || 'Ninguno'}</td>
-                        <td><span class="badge ${c.rol || 'cliente'}">${c.rol || 'cliente'}</span></td>
-                    </tr>
-                `).join('');
-                
-            } catch (error) {
-                console.error('Error cargando clientes:', error);
-                document.getElementById('clientesTableBody').innerHTML = 
-                    '<tr><td colspan="6" class="error-message">Error al cargar clientes</td></tr>';
-            }
-        }
-        
-        async function loadKits() {
-            try {
-                const kits = await apiRequest('/admin/kits');
-                
-                const tbody = document.getElementById('kitsTableBody');
-                
-                if (!kits || kits.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="loading">No hay kits disponibles</td></tr>';
-                    return;
-                }
-                
-                tbody.innerHTML = kits.map(k => `
-                    <tr>
-                        <td>${k.nombre || 'N/A'}</td>
-                        <td>${k.tipo || 'N/A'}</td>
-                        <td>$${k.precio?.toFixed(2) || '0.00'} MXN</td>
-                        <td>${k.sensores?.camaras || 0}</td>
-                        <td>${k.sensores?.gas || 0}</td>
-                        <td>${k.sensores?.movimiento || 0}</td>
-                        <td>${k.sensores?.calor || 0}</td>
-                    </tr>
-                `).join('');
-                
-            } catch (error) {
-                console.error('Error cargando kits:', error);
-                document.getElementById('kitsTableBody').innerHTML = 
-                    '<tr><td colspan="7" class="error-message">Error al cargar kits</td></tr>';
-            }
-        }
-        
-        async function loadDemos() {
-            try {
-                const demos = await apiRequest('/admin/demos');
-                
-                const tbody = document.getElementById('demosTableBody');
-                
-                if (!demos || demos.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="loading">No hay solicitudes de demo</td></tr>';
-                    return;
-                }
-                
-                tbody.innerHTML = demos.map(d => `
-                    <tr>
-                        <td>${new Date(d.fecha_solicitud).toLocaleDateString() || 'N/A'}</td>
-                        <td>${d.nombre || 'N/A'}</td>
-                        <td>${d.email || 'N/A'}</td>
-                        <td>${d.telefono || 'N/A'}</td>
-                        <td>${d.kit_interes || 'No especificado'}</td>
-                        <td><span class="badge ${d.estado || 'pendiente'}">${d.estado || 'pendiente'}</span></td>
-                    </tr>
-                `).join('');
-                
-            } catch (error) {
-                console.error('Error cargando demos:', error);
-                document.getElementById('demosTableBody').innerHTML = 
-                    '<tr><td colspan="6" class="error-message">Error al cargar solicitudes</td></tr>';
-            }
-        }
-        
-        function showTab(tab) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            document.getElementById('tab-clientes').style.display = 'none';
-            document.getElementById('tab-kits').style.display = 'none';
-            document.getElementById('tab-demos').style.display = 'none';
-            
-            document.getElementById(`tab-${tab}`).style.display = 'block';
-        }
-        
-        function refreshData() {
-            loadData();
-        }
-        
-        function logout() {
+<div class="container dashboard">
+    <div class="welcome-card">
+        <h2>Panel de Administración</h2>
+        <p>Gestiona clientes, kits, demos y soporte.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><i class="fas fa-users"></i><div class="stat-value" id="totalClientes">0</div><div class="stat-label">Clientes</div></div>
+        <div class="stat-card"><i class="fas fa-box"></i><div class="stat-value" id="totalKits">0</div><div class="stat-label">Kits</div></div>
+        <div class="stat-card"><i class="fas fa-video"></i><div class="stat-value" id="totalCamaras">0</div><div class="stat-label">Cámaras</div></div>
+        <div class="stat-card"><i class="fas fa-envelope"></i><div class="stat-value" id="totalDemos">0</div><div class="stat-label">Demos</div></div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('clientes', this)">Clientes</div>
+        <div class="tab" onclick="showTab('kits', this)">Kits</div>
+        <div class="tab" onclick="showTab('demos', this)">Solicitudes Demo</div>
+        <div class="tab" onclick="showTab('notificaciones', this)">Notificaciones</div>
+        <div class="tab" onclick="showTab('soporte', this)">Soporte</div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div id="tab-clientes" class="table-container">
+        <div class="table-header">
+            <h3><i class="fas fa-users"></i> Clientes</h3>
+            <button class="btn-primary" onclick="abrirModalCliente()"><i class="fas fa-plus"></i> Nuevo Cliente</button>
+        </div>
+        <table>
+            <thead><tr><th>Código</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Kit</th><th>Rol</th><th>Acciones</th></tr></thead>
+            <tbody id="clientesTableBody"><tr><td colspan="7" class="loading">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- KITS -->
+    <div id="tab-kits" class="table-container" style="display: none;">
+        <h3 style="margin-bottom: 1rem;"><i class="fas fa-box"></i> Kits</h3>
+        <table>
+            <thead><tr><th>Nombre</th><th>Tipo</th><th>Precio</th><th>Cámaras</th><th>Gas</th><th>Movimiento</th><th>Calor</th></tr></thead>
+            <tbody id="kitsTableBody"><tr><td colspan="7" class="loading">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- DEMOS -->
+    <div id="tab-demos" class="table-container" style="display: none;">
+        <div class="table-header">
+            <h3><i class="fas fa-envelope"></i> Solicitudes Demo</h3>
+            <button class="btn-primary" onclick="loadDemos()"><i class="fas fa-sync-alt"></i> Refrescar</button>
+        </div>
+        <table>
+            <thead><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Kit</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="demosTableBody"><tr><td colspan="7" class="loading">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="tab-notificaciones" class="table-container" style="display: none;">
+        <div class="table-header">
+            <h3><i class="fas fa-bell"></i> Notificaciones Enviadas</h3>
+            <button class="btn-primary" onclick="abrirModalNotificacion()"><i class="fas fa-paper-plane"></i> Nueva</button>
+        </div>
+        <table>
+            <thead><tr><th>Fecha</th><th>Para</th><th>Título</th><th>Mensaje</th><th>Estado</th></tr></thead>
+            <tbody id="notificacionesTableBody"><tr><td colspan="5" class="loading">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- SOPORTE -->
+    <div id="tab-soporte" class="table-container" style="display: none;">
+        <div class="table-header">
+            <h3><i class="fas fa-headset"></i> Tickets de Soporte</h3>
+            <button class="btn-primary" onclick="loadTicketsAdmin()"><i class="fas fa-sync-alt"></i> Refrescar</button>
+        </div>
+        <table>
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Asunto</th><th>Estado</th><th>Mensajes</th><th>Acciones</th></tr></thead>
+            <tbody id="ticketsTableBody"><tr><td colspan="6" class="loading">Cargando...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal" id="modalCliente">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Nuevo Cliente</h3>
+            <button class="modal-close" onclick="cerrarModalCliente()"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="formNuevoCliente" onsubmit="crearCliente(event)">
+            <div class="form-group"><label>Código *</label><input type="text" id="nuevoCodigo" class="form-input" placeholder="CLI002" required></div>
+            <div class="form-group"><label>Nombre *</label><input type="text" id="nuevoNombre" class="form-input" required></div>
+            <div class="form-group"><label>Email *</label><input type="email" id="nuevoEmail" class="form-input" required></div>
+            <div class="form-group"><label>Teléfono</label><input type="tel" id="nuevoTelefono" class="form-input"></div>
+            <div class="form-group"><label>Contraseña *</label><input type="password" id="nuevoPassword" class="form-input" required minlength="6"></div>
+            <div class="form-group"><label>Kit</label><input type="text" id="nuevoKit" class="form-input"></div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="cerrarModalCliente()">Cancelar</button>
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal" id="modalEliminar">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Eliminar</h3>
+            <button class="modal-close" onclick="cerrarModalEliminar()"><i class="fas fa-times"></i></button>
+        </div>
+        <p>¿Eliminar a <strong id="eliminarNombre" style="color: var(--text-primary);"></strong>?</p>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="cerrarModalEliminar()">Cancelar</button>
+            <button class="btn-danger" onclick="confirmarEliminar()"><i class="fas fa-trash"></i> Eliminar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NOTIFICACIÓN -->
+<div class="modal" id="modalNotificacion">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-bell"></i> Enviar Notificación</h3>
+            <button class="modal-close" onclick="cerrarModalNotificacion()"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="formNotificacion" onsubmit="enviarNotificacion(event)">
+            <div class="form-group"><label>Título *</label><input type="text" id="notifTitulo" class="form-input" required></div>
+            <div class="form-group"><label>Mensaje *</label><textarea id="notifMensaje" class="form-input" required style="min-height: 100px;"></textarea></div>
+            <div class="form-group">
+                <label>Destinatarios *</label>
+                <div class="destinatarios-container" id="destinatariosList"></div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="cerrarModalNotificacion()">Cancelar</button>
+                <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Enviar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL CREDENCIALES DEMO -->
+<div class="modal" id="modalCredenciales">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> Acceso Demo Creado</h3>
+            <button class="modal-close" onclick="cerrarModalCredenciales()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="info-box"><i class="fas fa-check-circle"></i> Credenciales creadas. Compártelas con el cliente.</div>
+        <div class="form-group"><label>Link</label><input type="text" id="credLink" class="form-input" readonly></div>
+        <div class="form-group"><label>Código</label><input type="text" id="credCodigo" class="form-input" readonly></div>
+        <div class="form-group"><label>Email</label><input type="text" id="credEmail" class="form-input" readonly></div>
+        <div class="form-group"><label>Contraseña</label><input type="text" id="credPassword" class="form-input" readonly></div>
+        <div class="modal-buttons" style="justify-content: space-between;">
+            <button class="btn-cancel" onclick="cerrarModalCredenciales()">Cerrar</button>
+            <button class="btn-success" onclick="abrirWhatsAppCredenciales()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAR ACCESO DEMO -->
+<div class="modal" id="modalConfirmarDemo">
+    <div class="modal-content" style="max-width: 460px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-video" style="color: var(--accent-primary);"></i> Enviar acceso demo</h3>
+            <button class="modal-close" onclick="cerrarModalConfirmarDemo()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="info-box" style="margin-bottom: 1.25rem;">
+            <i class="fas fa-info-circle"></i>
+            Se creará un usuario <strong>DemoInvitado</strong> y se generarán credenciales de acceso para este cliente.
+        </div>
+
+        <div class="form-group">
+            <label>Cliente</label>
+            <input type="text" id="confirmDemoCliente" class="form-input" readonly>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="text" id="confirmDemoEmail" class="form-input" readonly>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Kit de interés</label>
+            <input type="text" id="confirmDemoKit" class="form-input" readonly>
+        </div>
+
+        <div class="modal-buttons" style="justify-content: space-between;">
+            <button class="btn-cancel" onclick="cerrarModalConfirmarDemo()">Cancelar</button>
+            <button class="btn-primary" id="btnConfirmarDemo" onclick="confirmarEnvioDemo()">
+                <i class="fas fa-paper-plane"></i> Crear acceso
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TICKET DETALLE -->
+<div class="modal" id="modalTicketDetalle">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 id="detalleAsunto">Ticket</h3>
+            <button class="modal-close" onclick="cerrarTicketDetalle()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-mensajes" id="detalleMensajes"></div>
+        <div class="form-group">
+            <label>Responder</label>
+            <textarea id="respuestaTicket" class="form-input" placeholder="Escribe tu respuesta..." style="min-height: 80px;"></textarea>
+        </div>
+        <div class="modal-buttons" style="justify-content: space-between; flex-wrap: wrap;">
+            <button class="btn-cancel" onclick="cerrarTicketDetalle()">Cerrar</button>
+            <button class="btn-primary" onclick="responderTicketAdmin()"><i class="fas fa-reply"></i> Responder</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API_URL = `${window.location.protocol}//${window.location.hostname}:5000/api`;
+
+const token = localStorage.getItem('t3g_token');
+const adminData = localStorage.getItem('t3g_cliente');
+
+if (!token || !adminData) window.location.href = '/';
+
+const admin = JSON.parse(adminData);
+if (admin.rol !== 'admin') window.location.href = '/cliente.html';
+
+document.getElementById('adminNombre').textContent = admin.nombre || 'Admin';
+
+let clienteAEliminar = null;
+let todosLosClientes = [];
+let ticketsAdminCache = [];
+let ticketActualId = null;
+let whatsappCredUrl = null;
+let demoPendienteId = null; // NUEVO: demo pendiente de confirmar
+
+async function apiRequest(endpoint, method = 'GET', data = null) {
+    const config = {
+        method,
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    };
+    if (data) config.body = JSON.stringify(data);
+    try {
+        const response = await fetch(`${API_URL}${endpoint}`, config);
+        if (response.status === 401) {
             localStorage.removeItem('t3g_token');
             localStorage.removeItem('t3g_cliente');
             window.location.href = '/';
+            return null;
         }
-        
-        // Cargar datos al iniciar
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Error ${response.status}`);
+        return result;
+    } catch (error) {
+        console.error('API Error:', error);
+        throw error;
+    }
+}
+
+function toast(mensaje, tipo = 'success') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${tipo}`;
+    const icono = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    el.innerHTML = `<i class="fas ${icono}"></i><span>${mensaje}</span>`;
+    container.appendChild(el);
+    setTimeout(() => el.classList.add('show'), 50);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+async function loadData() {
+    try {
+        const stats = await apiRequest('/admin/stats');
+        if (stats) {
+            document.getElementById('totalClientes').textContent = stats.total_clientes || 0;
+            document.getElementById('totalKits').textContent = stats.total_kits || 0;
+            document.getElementById('totalCamaras').textContent = stats.total_camaras || 0;
+            document.getElementById('totalDemos').textContent = stats.solicitudes_pendientes || 0;
+        }
+        await loadClientes();
+        await loadKits();
+        await loadDemos();
+        await loadNotificaciones();
+        await loadTicketsAdmin();
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function loadClientes() {
+    try {
+        const clientes = await apiRequest('/admin/clientes');
+        todosLosClientes = clientes || [];
+        const tbody = document.getElementById('clientesTableBody');
+        if (!clientes || clientes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="loading">No hay clientes</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        clientes.forEach(c => {
+            const tr = document.createElement('tr');
+            ['codigo_cliente', 'nombre', 'email'].forEach(f => {
+                const td = document.createElement('td');
+                td.textContent = c[f] || 'N/A';
+                tr.appendChild(td);
+            });
+            const tdTel = document.createElement('td');
+            tdTel.textContent = c.telefono || '—';
+            tr.appendChild(tdTel);
+            const tdKit = document.createElement('td');
+            tdKit.textContent = c.kit_adquirido || 'Ninguno';
+            tr.appendChild(tdKit);
+            const tdRol = document.createElement('td');
+            const spanRol = document.createElement('span');
+            spanRol.className = 'badge ' + (c.rol || 'cliente');
+            spanRol.textContent = c.rol || 'cliente';
+            tdRol.appendChild(spanRol);
+            tr.appendChild(tdRol);
+            const tdAcc = document.createElement('td');
+            if (c.rol !== 'admin') {
+                const btn = document.createElement('button');
+                btn.className = 'btn-small danger';
+                btn.innerHTML = '<i class="fas fa-trash"></i>';
+                btn.dataset.id = c._id;
+                btn.dataset.nombre = c.nombre || 'Cliente';
+                btn.addEventListener('click', function () {
+                    abrirModalEliminar(this.dataset.id, this.dataset.nombre);
+                });
+                tdAcc.appendChild(btn);
+            } else {
+                tdAcc.innerHTML = '<span style="color: var(--text-muted);">—</span>';
+            }
+            tr.appendChild(tdAcc);
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        document.getElementById('clientesTableBody').innerHTML = '<tr><td colspan="7" class="error-message">Error</td></tr>';
+    }
+}
+
+async function loadKits() {
+    try {
+        const kits = await apiRequest('/admin/kits');
+        const tbody = document.getElementById('kitsTableBody');
+        if (!kits || kits.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="loading">No hay kits</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        kits.forEach(k => {
+            const tr = document.createElement('tr');
+            [k.nombre, k.tipo, `$${(k.precio || 0).toFixed(2)}`, k.sensores?.camaras || 0, k.sensores?.gas || 0, k.sensores?.movimiento || 0, k.sensores?.calor || 0].forEach(val => {
+                const td = document.createElement('td');
+                td.textContent = val;
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        document.getElementById('kitsTableBody').innerHTML = '<tr><td colspan="7" class="error-message">Error</td></tr>';
+    }
+}
+
+async function loadDemos() {
+    try {
+        const demos = await apiRequest('/demo/admin/lista');
+        window.__demosCache = demos || []; // NUEVO: cache para el modal
+        const tbody = document.getElementById('demosTableBody');
+        if (!demos || demos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="loading">No hay demos</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        demos.forEach(d => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = d.fecha_solicitud ? new Date(d.fecha_solicitud).toLocaleDateString('es-MX') : '—';
+            tr.appendChild(td1);
+            ['nombre', 'email', 'telefono'].forEach(f => {
+                const td = document.createElement('td');
+                td.textContent = d[f] || '—';
+                tr.appendChild(td);
+            });
+            const tdKit = document.createElement('td');
+            tdKit.textContent = d.kit_interes || '—';
+            tr.appendChild(tdKit);
+            const tdEst = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = 'badge ' + (d.estado || 'pendiente');
+            span.textContent = d.estado || 'pendiente';
+            tdEst.appendChild(span);
+            tr.appendChild(tdEst);
+            const tdAcc = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.className = 'btn-small ' + (d.link_enviado ? 'primary' : 'success');
+            btn.innerHTML = d.link_enviado ? '<i class="fas fa-eye"></i> Ver acceso' : '<i class="fas fa-paper-plane"></i> Enviar acceso';
+            btn.dataset.id = d._id;
+            btn.dataset.enviado = d.link_enviado ? '1' : '0';
+
+            btn.addEventListener('click', function () {
+                const id = this.dataset.id;
+                console.log('🔍 Demo clickeada. ID:', id);
+                console.log('📋 Estado enviado:', this.dataset.enviado);
+
+                if (!id) {
+                    toast('Error: ID de demo no encontrado', 'error');
+                    return;
+                }
+
+                if (this.dataset.enviado === '1') {
+                    verCredenciales(id);
+                } else {
+                    enviarAccesoDemo(id);
+                }
+            });
+
+            tdAcc.appendChild(btn);
+            tr.appendChild(tdAcc);
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        console.error('Error demos:', error);
+        document.getElementById('demosTableBody').innerHTML = '<tr><td colspan="7" class="error-message">Error</td></tr>';
+    }
+}
+
+// NUEVO: abre el modal de confirmación (reemplaza al confirm() nativo)
+function enviarAccesoDemo(demoId) {
+    const demo = (window.__demosCache || []).find(d => d._id === demoId) || {};
+
+    demoPendienteId = demoId;
+    document.getElementById('confirmDemoCliente').value = demo.nombre || '—';
+    document.getElementById('confirmDemoEmail').value   = demo.email || '—';
+    document.getElementById('confirmDemoKit').value     = demo.kit_interes || '—';
+
+    // Resetear estado del botón
+    const btn = document.getElementById('btnConfirmarDemo');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Crear acceso';
+
+    document.getElementById('modalConfirmarDemo').classList.add('active');
+}
+
+// NUEVO: cierra el modal de confirmación
+function cerrarModalConfirmarDemo() {
+    document.getElementById('modalConfirmarDemo').classList.remove('active');
+    demoPendienteId = null;
+}
+
+// NUEVO: ejecuta la petición real de crear acceso
+async function confirmarEnvioDemo() {
+    if (!demoPendienteId) return;
+
+    const btn = document.getElementById('btnConfirmarDemo');
+    const id  = demoPendienteId;
+
+    // Estado de carga en el botón
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando...';
+
+    try {
+        console.log('📤 Enviando demo_id:', id);
+        const data = await apiRequest('/demo/admin/enviar-acceso', 'POST', { demo_id: id });
+        console.log('✅ Respuesta:', data);
+
+        cerrarModalConfirmarDemo();
+        toast('Credenciales creadas', 'success');
+        mostrarCredenciales(data.credenciales, data.whatsapp_url);
+        loadDemos();
+    } catch (e) {
+        console.error('❌ Error:', e);
+        // Restaurar botón si falla
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Crear acceso';
+        toast(e.message || 'Error al crear acceso', 'error');
+    }
+}
+
+async function verCredenciales(demoId) {
+    try {
+        const data = await apiRequest(`/demo/admin/credenciales/${demoId}`);
+        mostrarCredenciales(data.credenciales, null);
+    } catch (e) {
+        toast(e.message || 'Error', 'error');
+    }
+}
+
+function mostrarCredenciales(creds, whatsappUrl) {
+    document.getElementById('credLink').value = creds.link || '';
+    document.getElementById('credCodigo').value = creds.codigo || '';
+    document.getElementById('credEmail').value = creds.email || '';
+    document.getElementById('credPassword').value = creds.password || '';
+    whatsappCredUrl = whatsappUrl;
+    document.getElementById('modalCredenciales').classList.add('active');
+}
+
+function cerrarModalCredenciales() {
+    document.getElementById('modalCredenciales').classList.remove('active');
+    whatsappCredUrl = null;
+}
+
+function abrirWhatsAppCredenciales() {
+    if (whatsappCredUrl) {
+        window.open(whatsappCredUrl, '_blank');
+    } else {
+        toast('No hay número de WhatsApp disponible', 'error');
+    }
+}
+
+async function loadNotificaciones() {
+    try {
+        const notis = await apiRequest('/admin/notificaciones');
+        const tbody = document.getElementById('notificacionesTableBody');
+        if (!notis || notis.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="loading">Sin notificaciones</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        notis.forEach(n => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = n.fecha ? new Date(n.fecha).toLocaleString('es-MX') : '—';
+            tr.appendChild(td1);
+            ['cliente_email', 'titulo', 'mensaje'].forEach(f => {
+                const td = document.createElement('td');
+                td.textContent = n[f] || '—';
+                tr.appendChild(td);
+            });
+            const td5 = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = 'badge ' + (n.leida ? 'enviado' : 'pendiente');
+            span.textContent = n.leida ? 'Leída' : 'No leída';
+            td5.appendChild(span);
+            tr.appendChild(td5);
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        document.getElementById('notificacionesTableBody').innerHTML = '<tr><td colspan="5" class="error-message">Error</td></tr>';
+    }
+}
+
+async function loadTicketsAdmin() {
+    try {
+        const tickets = await apiRequest('/soporte/');
+        ticketsAdminCache = tickets || [];
+        const tbody = document.getElementById('ticketsTableBody');
+        if (!tickets || tickets.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin tickets</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        tickets.forEach(t => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = t.fecha_creacion ? new Date(t.fecha_creacion).toLocaleDateString('es-MX') : '—';
+            tr.appendChild(td1);
+            const td2 = document.createElement('td');
+            td2.textContent = t.cliente_nombre || t.cliente_email;
+            tr.appendChild(td2);
+            const td3 = document.createElement('td');
+            td3.textContent = t.asunto;
+            tr.appendChild(td3);
+            const td4 = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = 'badge ' + t.estado;
+            span.textContent = t.estado;
+            td4.appendChild(span);
+            tr.appendChild(td4);
+            const td5 = document.createElement('td');
+            td5.textContent = (t.mensajes || []).length;
+            tr.appendChild(td5);
+            const td6 = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.className = 'btn-small primary';
+            btn.innerHTML = '<i class="fas fa-comments"></i> Ver';
+            btn.dataset.id = t._id;
+            btn.addEventListener('click', function () {
+                abrirTicketDetalle(this.dataset.id);
+            });
+            td6.appendChild(btn);
+            tr.appendChild(td6);
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        document.getElementById('ticketsTableBody').innerHTML = '<tr><td colspan="6" class="error-message">Error</td></tr>';
+    }
+}
+
+async function abrirTicketDetalle(id) {
+    ticketActualId = id;
+    try {
+        const ticket = await apiRequest(`/soporte/${id}`);
+        document.getElementById('detalleAsunto').textContent = ticket.asunto;
+        const container = document.getElementById('detalleMensajes');
+        container.innerHTML = '';
+        (ticket.mensajes || []).forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + (m.autor_email === admin.email ? 'mio' : 'otro');
+            const autor = document.createElement('div');
+            autor.className = 'autor';
+            autor.textContent = `${m.autor_nombre} (${m.autor_rol})`;
+            div.appendChild(autor);
+            const texto = document.createElement('p');
+            texto.className = 'texto';
+            texto.textContent = m.mensaje;
+            div.appendChild(texto);
+            const fecha = document.createElement('span');
+            fecha.className = 'fecha';
+            fecha.textContent = new Date(m.fecha).toLocaleString('es-MX');
+            div.appendChild(fecha);
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+        document.getElementById('modalTicketDetalle').classList.add('active');
+    } catch (e) {
+        toast('Error al cargar ticket', 'error');
+    }
+}
+
+function cerrarTicketDetalle() {
+    document.getElementById('modalTicketDetalle').classList.remove('active');
+    ticketActualId = null;
+}
+
+async function responderTicketAdmin() {
+    if (!ticketActualId) return;
+    const mensaje = document.getElementById('respuestaTicket').value.trim();
+    if (!mensaje) { toast('Escribe un mensaje', 'error'); return; }
+    try {
+        await apiRequest(`/soporte/${ticketActualId}/responder`, 'POST', { mensaje });
+        document.getElementById('respuestaTicket').value = '';
+        await abrirTicketDetalle(ticketActualId);
+        loadTicketsAdmin();
+        toast('Respuesta enviada', 'success');
+    } catch (e) {
+        toast('Error al enviar', 'error');
+    }
+}
+
+async function crearCliente(e) {
+    e.preventDefault();
+    const data = {
+        codigo_cliente: document.getElementById('nuevoCodigo').value.trim(),
+        nombre: document.getElementById('nuevoNombre').value.trim(),
+        email: document.getElementById('nuevoEmail').value.trim(),
+        telefono: document.getElementById('nuevoTelefono').value.trim(),
+        password: document.getElementById('nuevoPassword').value,
+        kit_adquirido: document.getElementById('nuevoKit').value.trim(),
+    };
+    try {
+        await apiRequest('/admin/clientes', 'POST', data);
+        toast('Cliente creado', 'success');
+        cerrarModalCliente();
         loadData();
-    </script>
+    } catch (error) {
+        toast(error.message || 'Error', 'error');
+    }
+}
+
+function abrirModalCliente() {
+    document.getElementById('formNuevoCliente').reset();
+    document.getElementById('modalCliente').classList.add('active');
+}
+function cerrarModalCliente() { document.getElementById('modalCliente').classList.remove('active'); }
+
+function abrirModalEliminar(id, nombre) {
+    clienteAEliminar = id;
+    document.getElementById('eliminarNombre').textContent = nombre;
+    document.getElementById('modalEliminar').classList.add('active');
+}
+function cerrarModalEliminar() {
+    document.getElementById('modalEliminar').classList.remove('active');
+    clienteAEliminar = null;
+}
+async function confirmarEliminar() {
+    if (!clienteAEliminar) return;
+    try {
+        await apiRequest(`/admin/clientes/${clienteAEliminar}`, 'DELETE');
+        toast('Cliente eliminado', 'success');
+        cerrarModalEliminar();
+        loadData();
+    } catch (error) {
+        toast(error.message || 'Error', 'error');
+    }
+}
+
+async function abrirModalNotificacion() {
+    document.getElementById('formNotificacion').reset();
+    cargarDestinatarios();
+    document.getElementById('modalNotificacion').classList.add('active');
+}
+function cerrarModalNotificacion() { document.getElementById('modalNotificacion').classList.remove('active'); }
+
+function cargarDestinatarios() {
+    const container = document.getElementById('destinatariosList');
+    container.innerHTML = '';
+    const chipTodos = document.createElement('div');
+    chipTodos.className = 'destinatario-chip selected';
+    chipTodos.dataset.email = 'todos';
+    chipTodos.innerHTML = '<i class="fas fa-users"></i> Todos';
+    chipTodos.onclick = () => toggleDestinatario(chipTodos);
+    container.appendChild(chipTodos);
+    todosLosClientes.filter(c => c.rol !== 'admin').forEach(c => {
+        const chip = document.createElement('div');
+        chip.className = 'destinatario-chip';
+        chip.dataset.email = c.email;
+        chip.textContent = c.nombre || c.email;
+        chip.onclick = () => toggleDestinatario(chip);
+        container.appendChild(chip);
+    });
+}
+
+function toggleDestinatario(el) {
+    const esTodos = el.dataset.email === 'todos';
+    const chips = document.querySelectorAll('.destinatario-chip');
+    if (esTodos) {
+        const activo = el.classList.contains('selected');
+        chips.forEach(c => c.classList.remove('selected'));
+        if (!activo) el.classList.add('selected');
+    } else {
+        const todosChip = document.querySelector('.destinatario-chip[data-email="todos"]');
+        if (todosChip) todosChip.classList.remove('selected');
+        el.classList.toggle('selected');
+    }
+}
+
+async function enviarNotificacion(e) {
+    e.preventDefault();
+    const titulo = document.getElementById('notifTitulo').value.trim();
+    const mensaje = document.getElementById('notifMensaje').value.trim();
+    const seleccionados = Array.from(document.querySelectorAll('.destinatario-chip.selected')).map(el => el.dataset.email);
+    if (seleccionados.length === 0) { toast('Selecciona destinatario', 'error'); return; }
+    try {
+        await apiRequest('/admin/notificaciones', 'POST', { titulo, mensaje, destinatarios: seleccionados });
+        toast('Notificación enviada', 'success');
+        cerrarModalNotificacion();
+        loadNotificaciones();
+    } catch (error) {
+        toast(error.message || 'Error', 'error');
+    }
+}
+
+function showTab(tab, element) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    element.classList.add('active');
+    ['clientes', 'kits', 'demos', 'notificaciones', 'soporte'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = 'none';
+    });
+    document.getElementById(`tab-${tab}`).style.display = 'block';
+    if (tab === 'notificaciones') loadNotificaciones();
+    if (tab === 'soporte') loadTicketsAdmin();
+    if (tab === 'demos') loadDemos();
+}
+
+function refreshData() { loadData(); toast('Actualizado', 'success'); }
+function logout() {
+    localStorage.removeItem('t3g_token');
+    localStorage.removeItem('t3g_cliente');
+    window.location.href = '/';
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        cerrarModalCliente();
+        cerrarModalNotificacion();
+        cerrarModalEliminar();
+        cerrarModalCredenciales();
+        cerrarTicketDetalle();
+        cerrarModalConfirmarDemo(); // NUEVO
+    }
+});
+
+document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => {
+        if (e.target === m) m.classList.remove('active');
+    });
+});
+
+loadData();
+</script>
 </body>
 </html>

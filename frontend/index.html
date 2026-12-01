@@ -2,25 +2,453 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>T3G - Tecnología de Triple Guardia</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ARGOSVISION - Seguridad inteligente, siempre un paso adelante</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#08b6d4">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ARGOSVISION">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+
+    <style>
+        :root {
+            --bg-primary: #020617;
+            --bg-section: #0f172a;
+            --bg-card: #1e293b;
+            --accent-primary: #08b6d4;
+            --accent-secondary: #3b82f6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        h1, h2, h3, h4 { color: var(--text-primary); font-weight: 800; line-height: 1.2; }
+        h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 1.5rem; letter-spacing: -0.5px; }
+        h2 { font-size: clamp(1.5rem, 5vw, 2.5rem); margin-bottom: 2.5rem; text-align: center; }
+        h3 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+        p { margin-bottom: 1.5rem; font-size: 1.05rem; }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .section { padding: 4rem 0; }
+        .section-alt { background-color: var(--bg-section); }
+
+        .gradient-text {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.875rem 1.75rem; border-radius: 0.5rem;
+            font-weight: 600; font-size: 1rem; cursor: pointer;
+            transition: all 0.3s ease; text-decoration: none; border: none;
+            font-family: inherit; min-height: 48px;
+        }
+        .btn-primary { background-color: var(--accent-primary); color: var(--bg-primary); }
+        .btn-primary:hover { background-color: #06a0b9; transform: translateY(-2px); box-shadow: var(--shadow); }
+        .btn-secondary { background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: #273549; transform: translateY(-2px); }
+        .btn-success { background-color: var(--success); color: var(--bg-primary); }
+        .btn-success:hover { background-color: #0da271; transform: translateY(-2px); }
+        .btn-wide { width: 100%; padding: 1rem; font-size: 1.05rem; }
+
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background-color: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            z-index: 1000; padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: calc(0.75rem + env(safe-area-inset-top));
+            transition: background-color 0.3s ease;
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .logo-container { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; flex-shrink: 0; }
+        .logo-image { width: 36px; height: 36px; object-fit: contain; }
+        .logo-text {
+            font-size: 1.35rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .logo-placeholder {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem; color: white;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-link { color: var(--text-secondary); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: color 0.3s; }
+        .nav-link:hover { color: var(--accent-primary); }
+        .nav-cta { display: flex; align-items: center; gap: 0.75rem; }
+        .cart-icon {
+            position: relative; cursor: pointer; font-size: 1.3rem; color: var(--text-primary);
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.5rem;
+        }
+        .cart-count {
+            position: absolute; top: -6px; right: -6px;
+            background: var(--accent-primary); color: var(--bg-primary);
+            font-size: 0.7rem; font-weight: 700; padding: 2px 6px;
+            border-radius: 50%; min-width: 18px; height: 18px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .nav-toggle {
+            display: none; background: transparent; border: 1px solid var(--border-color);
+            color: var(--text-primary); width: 44px; height: 44px; border-radius: 0.5rem;
+            cursor: pointer; font-size: 1.2rem; align-items: center; justify-content: center;
+        }
+
+        .hero { padding-top: 8rem; padding-bottom: 4rem; text-align: center; position: relative; overflow: hidden; }
+        .hero::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(8, 182, 212, 0.15) 0%, transparent 50%);
+            z-index: -1;
+        }
+        .hero-subtitle { font-size: 1.1rem; max-width: 700px; margin: 0 auto 2rem; color: var(--text-secondary); }
+        .hero-buttons { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+        .hero-features { display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap; }
+        .feature-item { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 160px; }
+        .feature-icon {
+            width: 56px; height: 56px; background-color: rgba(8, 182, 212, 0.1);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;
+        }
+        .feature-icon i { font-size: 1.4rem; color: var(--accent-primary); }
+        .feature-text { font-weight: 600; color: var(--text-primary); font-size: 0.95rem; }
+
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .feature-card {
+            background-color: var(--bg-card); border-radius: 1rem; padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        .feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--accent-primary); }
+        .feature-card i { font-size: 2.25rem; color: var(--accent-primary); margin-bottom: 1.25rem; display: block; }
+        .feature-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+        .feature-card p { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0; }
+
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; }
+        .tech-card {
+            background-color: var(--bg-card); border-radius: 0.75rem; padding: 1.5rem;
+            text-align: center; border: 1px solid var(--border-color); transition: all 0.3s ease;
+        }
+        .tech-card:hover { border-color: var(--accent-primary); transform: translateY(-3px); }
+        .tech-card h4 { color: var(--accent-primary); margin-bottom: 0.5rem; font-size: 1.05rem; }
+        .tech-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0; }
+
+        .kits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .kit-card {
+            background-color: var(--bg-card); border-radius: 1rem; overflow: hidden;
+            border: 1px solid var(--border-color); transition: transform 0.3s ease;
+            position: relative; display: flex; flex-direction: column;
+        }
+        .kit-card:hover { transform: translateY(-6px); border-color: var(--accent-primary); }
+        .kit-card.featured { border-color: var(--accent-primary); box-shadow: 0 0 40px rgba(8, 182, 212, 0.25); }
+        .kit-header {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: 1.75rem; text-align: center; position: relative;
+        }
+        .kit-header i { font-size: 2.5rem; color: white; margin-bottom: 0.75rem; display: block; }
+        .kit-header h3 { color: white; margin-bottom: 0.5rem; font-size: 1.15rem; }
+        .kit-badge {
+            background-color: rgba(255, 255, 255, 0.25); color: white;
+            padding: 0.25rem 0.85rem; border-radius: 2rem;
+            font-size: 0.75rem; font-weight: 700; display: inline-block; margin-top: 0.5rem;
+        }
+        .kit-content { padding: 1.75rem; flex: 1; display: flex; flex-direction: column; }
+        .kit-price { font-size: 2.25rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1.25rem; text-align: center; }
+        .kit-price small { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+        .kit-features { list-style: none; margin-bottom: 1.5rem; flex: 1; }
+        .kit-features li { margin-bottom: 0.75rem; display: flex; align-items: flex-start; font-size: 0.9rem; }
+        .kit-features i { width: 20px; color: var(--accent-primary); margin-right: 0.6rem; margin-top: 0.25rem; flex-shrink: 0; }
+
+        .monitoring-dashboard { margin-top: 2rem; }
+        .dashboard-container {
+            width: 100%; background-color: var(--bg-card); border-radius: 1rem;
+            overflow: hidden; border: 1px solid var(--border-color);
+        }
+        .dashboard-header {
+            background-color: rgba(0, 0, 0, 0.2); padding: 1rem 1.25rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); gap: 0.5rem; flex-wrap: wrap;
+        }
+        .dashboard-title { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+        .dashboard-status { display: flex; align-items: center; gap: 0.4rem; color: var(--success); font-size: 0.8rem; }
+        .dashboard-content { display: grid; grid-template-columns: 2fr 1fr; padding: 1.25rem; gap: 1rem; }
+        .main-feed {
+            background-color: #0a0e1a; border-radius: 0.5rem; height: 280px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 1px solid var(--border-color); position: relative; overflow: hidden;
+        }
+        .main-feed::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, rgba(8, 182, 212, 0.05) 0%, transparent 50%);
+        }
+        .feed-label {
+            font-size: 1rem; color: var(--text-primary); font-weight: 600;
+            margin-bottom: 0.75rem; text-align: center; padding: 0 1rem;
+        }
+        .feed-placeholder {
+            width: 80%; height: 140px;
+            background: linear-gradient(90deg, #1a3a5f, #0f172a, #1a3a5f);
+            background-size: 200% 100%; border-radius: 0.25rem; animation: pulse 2s infinite;
+        }
+        .secondary-feeds { display: flex; flex-direction: column; gap: 1rem; }
+        .secondary-feed {
+            background-color: #0a0e1a; border-radius: 0.5rem; flex: 1; min-height: 80px;
+            display: flex; justify-content: center; align-items: center;
+            border: 1px solid var(--border-color); padding: 0.75rem;
+        }
+        .secondary-feed .feed-label { font-size: 0.85rem; margin-bottom: 0; }
+
+        @keyframes pulse {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .demo-container {
+            max-width: 600px; margin: 0 auto; background-color: var(--bg-card);
+            border-radius: 1rem; padding: 2.5rem; border: 1px solid var(--border-color);
+        }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; margin-bottom: 0.4rem; color: var(--text-primary); font-weight: 500; font-size: 0.9rem; }
+        .form-input {
+            width: 100%; padding: 0.85rem 1rem; background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-color); border-radius: 0.5rem;
+            color: var(--text-primary); font-family: inherit; font-size: 16px; transition: border-color 0.3s;
+        }
+        .form-input:focus { outline: none; border-color: var(--accent-primary); }
+        textarea.form-input { min-height: 120px; resize: vertical; }
+        .success-message, .error-message {
+            padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.9rem; margin-bottom: 1rem;
+        }
+        .success-message { background-color: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .error-message { background-color: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        footer {
+            background-color: var(--bg-section); padding: 2rem 0;
+            text-align: center; border-top: 1px solid var(--border-color);
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+        }
+        .copyright { color: var(--text-muted); font-size: 0.85rem; }
+
+        .cart-sidebar {
+            position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px;
+            height: 100vh; height: 100dvh; background-color: var(--bg-card);
+            border-left: 2px solid var(--accent-primary); z-index: 2000;
+            transition: right 0.3s ease; display: flex; flex-direction: column;
+            padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+        }
+        .cart-sidebar.open { right: 0; }
+        .cart-header {
+            padding: 1.5rem; background-color: var(--bg-section);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .cart-header h3 { margin-bottom: 0; font-size: 1.2rem; }
+        .close-cart {
+            background: none; border: none; color: var(--text-primary);
+            font-size: 1.5rem; cursor: pointer; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cart-items { flex: 1; overflow-y: auto; padding: 1.25rem; }
+        .cart-item {
+            background-color: var(--bg-section); border-radius: 0.5rem;
+            padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border-color);
+        }
+        .cart-item-title { font-weight: 600; color: var(--text-primary); margin-bottom: 0.35rem; font-size: 0.95rem; }
+        .cart-item-price { color: var(--accent-primary); font-weight: 600; font-size: 0.9rem; }
+        .cart-item-remove {
+            color: var(--danger); cursor: pointer; font-size: 0.85rem;
+            margin-top: 0.5rem; display: inline-flex; align-items: center; gap: 0.3rem;
+        }
+        .cart-empty { text-align: center; color: var(--text-muted); padding: 2rem 1rem; }
+        .cart-footer {
+            padding: 1.25rem; background-color: var(--bg-section);
+            border-top: 1px solid var(--border-color);
+        }
+        .cart-total {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin-bottom: 1rem;
+        }
+        .cart-total span:last-child { color: var(--accent-primary); }
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); z-index: 1999; display: none;
+        }
+        .overlay.active { display: block; }
+
+        .notification {
+            position: fixed; bottom: 1.5rem; left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            background-color: var(--success); color: white;
+            padding: 0.85rem 1.5rem; border-radius: 0.5rem;
+            font-size: 0.9rem; font-weight: 500; transition: transform 0.3s ease;
+            z-index: 3000; box-shadow: var(--shadow); max-width: 90vw;
+        }
+        .notification.show { transform: translateX(-50%) translateY(0); }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); z-index: 2000;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(5px); padding: 1rem;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background-color: var(--bg-card); border-radius: 1rem; padding: 2rem;
+            max-width: 450px; width: 100%; border: 1px solid var(--border-color);
+            position: relative; max-height: 92vh; overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute; top: 0.75rem; right: 0.75rem;
+            background: none; border: none; color: var(--text-muted);
+            font-size: 1.5rem; cursor: pointer; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center; border-radius: 0.5rem;
+        }
+        .modal-close:hover { color: var(--accent-primary); background: var(--bg-section); }
+        .modal h2 { margin-bottom: 1.5rem; font-size: 1.5rem; text-align: center; }
+        .login-info {
+            text-align: center; margin-top: 1.25rem; padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem;
+        }
+        .login-info i { color: var(--accent-primary); margin-right: 0.3rem; }
+
+        .offline-banner {
+            display: none; position: fixed; top: 0; left: 0; right: 0;
+            background: var(--danger); color: white; text-align: center;
+            padding: 0.5rem; font-size: 0.85rem; z-index: 9999;
+            padding-top: calc(0.5rem + env(safe-area-inset-top));
+        }
+        .offline-banner.show { display: block; }
+        .loading { text-align: center; color: var(--text-muted); padding: 2rem; grid-column: 1/-1; }
+
+        @media (max-width: 900px) {
+            .nav-toggle { display: flex; }
+            .nav-links {
+                display: none; position: absolute; top: 100%; left: 0; right: 0;
+                flex-direction: column; background-color: var(--bg-section);
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem 1.5rem; gap: 0.5rem;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            }
+            .nav-links.active { display: flex; }
+            .nav-link {
+                padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); font-size: 1rem;
+            }
+            .nav-link:last-child { border-bottom: none; }
+            .nav-cta .btn-primary span { display: none; }
+            .hero { padding-top: 6rem; padding-bottom: 3rem; }
+            .hero-features { gap: 1.5rem; }
+            .dashboard-content { grid-template-columns: 1fr; }
+            .main-feed { height: 200px; }
+            .secondary-feeds { flex-direction: row; gap: 0.75rem; }
+            .secondary-feed { min-height: 70px; }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 0 1rem; }
+            .section { padding: 2.5rem 0; }
+            .hero { padding-top: 5.5rem; padding-bottom: 2.5rem; }
+            .hero-subtitle { font-size: 1rem; }
+            .hero-buttons { flex-direction: column; margin-bottom: 2rem; }
+            .hero-buttons .btn { width: 100%; max-width: 320px; margin: 0 auto; }
+            .hero-features { gap: 1.25rem; }
+            .feature-item { max-width: 100px; }
+            .feature-icon { width: 48px; height: 48px; }
+            .feature-icon i { font-size: 1.2rem; }
+            .feature-text { font-size: 0.8rem; }
+            .features-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .feature-card { padding: 1.5rem; }
+            .tech-grid { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+            .tech-card { padding: 1rem; }
+            .tech-card h4 { font-size: 0.9rem; }
+            .tech-card p { font-size: 0.75rem; }
+            .kits-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+            .kit-header { padding: 1.5rem; }
+            .kit-content { padding: 1.5rem; }
+            .kit-price { font-size: 2rem; }
+            .demo-container { padding: 1.5rem; }
+            .modal-content { padding: 1.5rem; }
+            .dashboard-header { padding: 0.85rem 1rem; }
+            .dashboard-title { font-size: 0.85rem; }
+            .dashboard-status { font-size: 0.75rem; }
+            .dashboard-content { padding: 1rem; gap: 0.75rem; }
+            .feed-label { font-size: 0.85rem; }
+            .secondary-feeds { flex-direction: column; }
+            .cart-sidebar { max-width: 100vw; }
+            .cart-header, .cart-footer { padding: 1.25rem; }
+            .cart-items { padding: 1rem; }
+            .notification { left: 1rem; right: 1rem; transform: translateY(120%); max-width: none; }
+            .notification.show { transform: translateY(0); }
+            .logo-text { font-size: 1.15rem; }
+            .logo-image, .logo-placeholder { width: 32px; height: 32px; }
+            h2 { margin-bottom: 1.75rem; }
+        }
+
+        @media (max-width: 380px) {
+            .nav-cta { gap: 0.4rem; }
+            .cart-icon { width: 40px; height: 40px; }
+            .nav-toggle { width: 40px; height: 40px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- Barra de Navegación -->
+
+    <div id="offlineBanner" class="offline-banner">
+        <i class="fas fa-wifi"></i> Sin conexión — modo offline
+    </div>
+
     <nav>
         <div class="container nav-container">
             <a href="#inicio" class="logo-container">
-                <img src="images/LogoT3G.png" alt="T3G Logo" class="logo-image" onerror="this.style.display='none'; document.getElementById('logo-placeholder').style.display='flex';">
-                <div id="logo-placeholder" class="logo-placeholder" style="display: none;">T3G</div>
-                <div class="logo-text">T3G</div>
+                <img src="images/LogoT3G.png" alt="T3G Logo" class="logo-image"
+                     onerror="this.style.display='none'; document.getElementById('logo-placeholder').style.display='flex';">
+                <div id="logo-placeholder" class="logo-placeholder" style="display:none;">ARG</div>
+                <div class="logo-text">ARGOSVISION</div>
             </a>
-            
-            <div class="nav-links">
+
+            <button class="nav-toggle" onclick="toggleMenu()" aria-label="Menú">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="nav-links" id="navLinks">
                 <a href="#inicio" class="nav-link">Inicio</a>
                 <a href="#caracteristicas" class="nav-link">Características</a>
                 <a href="#tecnologias" class="nav-link">Tecnologías</a>
@@ -28,10 +456,10 @@
                 <a href="#monitoreo" class="nav-link">Monitoreo</a>
                 <a href="#demo" class="nav-link">Demo</a>
             </div>
-            
+
             <div class="nav-cta">
-                <button onclick="openLoginModal()" class="btn btn-primary">
-                    <i class="fas fa-lock"></i> Clientes
+                <button onclick="openLoginModal()" class="btn btn-primary" style="padding:0.6rem 1rem;">
+                    <i class="fas fa-lock"></i> <span>Clientes</span>
                 </button>
                 <div class="cart-icon" onclick="toggleCart()">
                     <i class="fas fa-shopping-cart"></i>
@@ -41,108 +469,63 @@
         </div>
     </nav>
 
-    <!-- Modal de Login -->
-    <div class="modal" id="loginModal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeLoginModal()">
-                <i class="fas fa-times"></i>
-            </button>
-            <h2>Acceso Clientes</h2>
-            <form id="loginForm">
-                <div class="form-group">
-                    <input type="text" class="form-input" placeholder="Código de Cliente" id="codigo" required>
-                </div>
-                <div class="form-group">
-                    <input type="email" class="form-input" placeholder="Correo electrónico" id="email" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" class="form-input" placeholder="Contraseña" id="password" required>
-                </div>
-                <div id="loginError" class="error-message"></div>
-                <button type="submit" class="btn btn-primary btn-wide">
-                    <i class="fas fa-sign-in-alt"></i> Acceder al Sistema
-                </button>
-            </form>
-            <div class="login-info">
-                <i class="fas fa-info-circle"></i>
-                <p>El acceso es exclusivo para clientes con kit adquirido. ¿Eres cliente nuevo? Contáctanos para activar tu cuenta.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Sección Héroe -->
-    <section id="inicio" class="hero section">
+    <section id="inicio" class="hero">
         <div class="container">
-            <h1>Tecnología de Triple <br><span class="gradient-text">Guardia</span></h1>
-            <p class="hero-subtitle">Protegemos tu hogar o negocio con tecnología de última generación, inteligencia artificial avanzada y monitoreo 24/7. La seguridad que mereces.</p>
+            <h1>Seguridad inteligente <br><span class="gradient-text">siempre un paso adelante</span></h1>
+            <p class="hero-subtitle">Protegemos tu hogar o negocio con tecnología de última generación, inteligencia artificial avanzada y monitoreo 24/7.</p>
             <div class="hero-buttons">
                 <a href="#kits" class="btn btn-primary">Ver Kits</a>
                 <a href="#demo" class="btn btn-secondary">Solicitar Demo</a>
             </div>
             <div class="hero-features">
                 <div class="feature-item">
-                    <div class="feature-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
                     <div class="feature-text">24/7 Monitoreo</div>
                 </div>
                 <div class="feature-item">
-                    <div class="feature-icon">
-                        <i class="fas fa-lock"></i>
-                    </div>
+                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
                     <div class="feature-text">100% Seguro</div>
                 </div>
                 <div class="feature-item">
-                    <div class="feature-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <div class="feature-text">IA Inteligencia Artificial</div>
+                    <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                    <div class="feature-text">IA Avanzada</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Sección Características -->
     <section id="caracteristicas" class="section section-alt">
         <div class="container">
-            <h2>¿Por qué T3G?</h2>
-            <div class="features-grid" id="featuresGrid">
-                <!-- Se carga dinámicamente con JS -->
-            </div>
+            <h2>¿Por qué ARGOSVISION?</h2>
+            <div class="features-grid" id="featuresGrid"></div>
         </div>
     </section>
 
-    <!-- Sección Tecnologías -->
     <section id="tecnologias" class="section">
         <div class="container">
             <h2>Construido con Tecnología de Punta</h2>
-            <div class="tech-grid" id="techGrid">
-                <!-- Se carga dinámicamente con JS -->
-            </div>
+            <div class="tech-grid" id="techGrid"></div>
         </div>
     </section>
 
-    <!-- Sección Kits -->
     <section id="kits" class="section section-alt">
         <div class="container">
             <h2>Kits de Seguridad</h2>
             <div class="kits-grid" id="kitsGrid">
-                <!-- Se carga dinámicamente desde MongoDB -->
                 <div class="loading">Cargando kits...</div>
             </div>
         </div>
     </section>
 
-    <!-- Sección Monitoreo -->
     <section id="monitoreo" class="section">
         <div class="container">
             <h2>Monitoreo en Tiempo Real</h2>
             <div class="monitoring-dashboard">
                 <div class="dashboard-container">
                     <div class="dashboard-header">
-                        <div class="dashboard-title">Dashboard de Seguridad - T3G Control Center</div>
+                        <div class="dashboard-title">Dashboard - ARGOS Control Center</div>
                         <div class="dashboard-status">
-                            <i class="fas fa-circle"></i>
+                            <i class="fas fa-circle" style="font-size:0.5rem;"></i>
                             <span>Sistema Activo</span>
                         </div>
                     </div>
@@ -152,15 +535,9 @@
                             <div class="feed-placeholder"></div>
                         </div>
                         <div class="secondary-feeds">
-                            <div class="secondary-feed">
-                                <div class="feed-label">Actividad de Red</div>
-                            </div>
-                            <div class="secondary-feed">
-                                <div class="feed-label">Análisis de Logs</div>
-                            </div>
-                            <div class="secondary-feed">
-                                <div class="feed-label">Alertas del Sistema</div>
-                            </div>
+                            <div class="secondary-feed"><div class="feed-label">Red</div></div>
+                            <div class="secondary-feed"><div class="feed-label">Logs</div></div>
+                            <div class="secondary-feed"><div class="feed-label">Alertas</div></div>
                         </div>
                     </div>
                 </div>
@@ -168,10 +545,9 @@
         </div>
     </section>
 
-    <!-- Sección Demo -->
     <section id="demo" class="section section-alt">
         <div class="container">
-            <h2>Solicita una Demo Interactiva</h2>
+            <h2>Solicita una Demo</h2>
             <div class="demo-container">
                 <form id="demoForm">
                     <div class="form-group">
@@ -200,10 +576,10 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="demoMessage" class="form-label">Mensaje</label>
-                        <textarea id="demoMessage" class="form-input" placeholder="Cuéntanos qué te gustaría ver en la demo..." required></textarea>
+                        <label for="demoMessageInput" class="form-label">Mensaje</label>
+                        <textarea id="demoMessageInput" class="form-input" placeholder="Cuéntanos qué te gustaría ver..." required></textarea>
                     </div>
-                    <div id="demoMessage" class="success-message"></div>
+                    <div id="demoSuccess" class="success-message" style="display:none;"></div>
                     <button type="submit" class="btn btn-primary btn-wide">
                         <i class="fas fa-paper-plane"></i> Solicitar Demo
                     </button>
@@ -212,44 +588,442 @@
         </div>
     </section>
 
-    <!-- Carrito de Compras -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeLoginModal()"><i class="fas fa-times"></i></button>
+            <h2>Acceso Clientes</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="Código de Cliente" id="codigo" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-input" placeholder="Correo electrónico" id="email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-input" placeholder="Contraseña" id="password" required>
+                </div>
+                <div id="loginError" class="error-message" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary btn-wide">
+                    <i class="fas fa-sign-in-alt"></i> Acceder
+                </button>
+            </form>
+            <div class="login-info">
+                <i class="fas fa-info-circle"></i>
+                Acceso exclusivo para clientes. ¿Nuevo? Contáctanos.
+            </div>
+        </div>
+    </div>
+
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-header">
             <h3>Tu Carrito</h3>
-            <button class="close-cart" onclick="toggleCart()">
-                <i class="fas fa-times"></i>
-            </button>
+            <button class="close-cart" onclick="toggleCart()"><i class="fas fa-times"></i></button>
         </div>
         <div class="cart-items" id="cartItems">
-            <p style="text-align: center; color: var(--text-muted);">Tu carrito está vacío</p>
+            <p class="cart-empty">Tu carrito está vacío</p>
         </div>
         <div class="cart-footer">
             <div class="cart-total">
                 <span>Total:</span>
-                <span id="cartTotal">$0 MXN</span>
+                <span id="cartTotal">$0.00 MXN</span>
             </div>
             <button class="btn btn-success btn-wide" onclick="checkout()">
-                <i class="fas fa-whatsapp"></i> Solicitar por WhatsApp
+                <i class="fab fa-whatsapp"></i> Solicitar por WhatsApp
             </button>
         </div>
     </div>
 
-    <!-- Overlay -->
     <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="notification" id="notification">Producto agregado al carrito</div>
 
-    <!-- Notificación -->
-    <div class="notification" id="notification">
-        Producto agregado al carrito
-    </div>
-
-    <!-- Footer -->
     <footer>
         <div class="container">
             <p class="copyright">© 2026 T3G Seguridad Tecnológica. Todos los derechos reservados.</p>
         </div>
     </footer>
 
-    <script src="js/api.js"></script>
-    <script src="js/main.js"></script>
+    <script>
+        // ============================================
+        // API
+        // ============================================
+        const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000/api`;
+        let cart = JSON.parse(localStorage.getItem('t3g_cart') || '[]');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            cargarCaracteristicas();
+            cargarTecnologias();
+            await cargarKits();
+            verificarSesion();
+            updateCart();
+            updateOnlineStatus();
+        });
+
+        // ============================================
+        // SESIÓN
+        // ============================================
+        async function verificarSesion() {
+            const token = localStorage.getItem('t3g_token');
+            if (!token) return;
+            try {
+                const res = await fetch(`${API_BASE}/auth/verify`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.valid) {
+                    const rol = data.cliente?.rol || 'cliente';
+                    if (rol === 'admin') {
+                        window.location.href = '/admin.html';
+                    } else {
+                        window.location.href = '/cliente.html';
+                    }
+                }
+            } catch (e) {
+                localStorage.removeItem('t3g_token');
+                localStorage.removeItem('t3g_cliente');
+            }
+        }
+
+        // ============================================
+        // CONTENIDO
+        // ============================================
+        function cargarCaracteristicas() {
+            const features = [
+                { icon: 'fa-robot', title: 'IA Predictiva', desc: 'Algoritmos de IA identifican amenazas antes de que ocurran.' },
+                { icon: 'fa-bolt', title: 'Respuesta Rápida', desc: 'Sistema de respuesta automatizada en milisegundos.' },
+                { icon: 'fa-globe', title: 'Cobertura Global', desc: 'Protección distribuida en más de 50 centros de datos.' },
+                { icon: 'fa-user-shield', title: 'Autenticación Avanzada', desc: 'Autenticación multifactor biométrica.' },
+                { icon: 'fa-chart-line', title: 'Análisis en Tiempo Real', desc: 'Dashboards interactivos con métricas clave.' },
+                { icon: 'fa-database', title: 'Encriptación Total', desc: 'Encriptación de grado militar AES-256.' }
+            ];
+            const grid = document.getElementById('featuresGrid');
+            if (!grid) return;
+            grid.innerHTML = features.map(f => `
+                <div class="feature-card">
+                    <i class="fas ${f.icon}"></i>
+                    <h3>${f.title}</h3>
+                    <p>${f.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function cargarTecnologias() {
+            const techs = [
+                { name: 'Python', desc: 'Backend & IA' },
+                { name: 'Visual', desc: 'Frontend' },
+                { name: 'AWS', desc: 'Cloud Services' },
+                { name: 'TensorFlow', desc: 'Machine Learning' },
+                { name: 'Kubernetes', desc: 'Orquestación' },
+                { name: 'MongoDB', desc: 'Base de Datos NoSQL' },
+                { name: 'Node.js', desc: 'API Services' },
+                { name: 'Docker', desc: 'Contenedores' }
+            ];
+            const grid = document.getElementById('techGrid');
+            if (!grid) return;
+            grid.innerHTML = techs.map(t => `
+                <div class="tech-card">
+                    <h4>${t.name}</h4>
+                    <p>${t.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        async function cargarKits() {
+            const grid = document.getElementById('kitsGrid');
+            if (!grid) return;
+            try {
+                const res = await fetch(`${API_BASE}/kits/`);
+                const kits = await res.json();
+                if (!kits || kits.length === 0) {
+                    grid.innerHTML = '<p class="loading">No hay kits disponibles</p>';
+                    return;
+                }
+                grid.innerHTML = '';
+                kits.forEach(kit => {
+                    const card = document.createElement('div');
+                    card.className = 'kit-card' + (kit.destacado ? ' featured' : '');
+
+                    const header = document.createElement('div');
+                    header.className = 'kit-header';
+                    const icon = document.createElement('i');
+                    icon.className = 'fas ' + (kit.tipo === 'residencial' ? 'fa-home' : kit.tipo === 'profesional' ? 'fa-building' : 'fa-industry');
+                    header.appendChild(icon);
+                    const h3 = document.createElement('h3');
+                    h3.textContent = kit.nombre;
+                    header.appendChild(h3);
+                    if (kit.destacado) {
+                        const badge = document.createElement('div');
+                        badge.className = 'kit-badge';
+                        badge.textContent = 'MÁS VENDIDO';
+                        header.appendChild(badge);
+                    }
+                    card.appendChild(header);
+
+                    const content = document.createElement('div');
+                    content.className = 'kit-content';
+
+                    const price = document.createElement('div');
+                    price.className = 'kit-price';
+                    price.innerHTML = `$${Number(kit.precio).toFixed(2)} <small>MXN</small>`;
+                    content.appendChild(price);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'kit-features';
+                    const features = [
+                        `${kit.sensores?.camaras ?? 0} Cámaras 4K`,
+                        `${kit.sensores?.gas ?? 0} Sensores de gas`,
+                        `${kit.sensores?.movimiento ?? 0} Sensores de movimiento`,
+                        `${kit.sensores?.calor ?? 0} Sensores de calor`,
+                        'Instalación profesional',
+                        `${kit.meses_monitoreo_gratis ?? 0} meses de monitoreo gratis`
+                    ];
+                    features.forEach(f => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<i class="fas fa-check"></i> ${f}`;
+                        ul.appendChild(li);
+                    });
+                    content.appendChild(ul);
+
+                    const btn = document.createElement('button');
+                    btn.className = `btn ${kit.destacado ? 'btn-success' : 'btn-primary'} btn-wide`;
+                    btn.innerHTML = '<i class="fas fa-cart-plus"></i> Agregar';
+                    btn.onclick = () => addToCart(kit.nombre, Number(kit.precio));
+                    content.appendChild(btn);
+
+                    card.appendChild(content);
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                grid.innerHTML = `<div class="loading" style="color:var(--danger)">Error: ${error.message}</div>`;
+            }
+        }
+
+        // ============================================
+        // LOGIN
+        // ============================================
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const codigo = document.getElementById('codigo').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const errorDiv = document.getElementById('loginError');
+                errorDiv.style.display = 'none';
+                errorDiv.textContent = '';
+
+                try {
+                    const res = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ codigo, email, password })
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok || !data.success) {
+                        errorDiv.textContent = data.error || 'Credenciales incorrectas';
+                        errorDiv.style.display = 'block';
+                        return;
+                    }
+
+                    localStorage.setItem('t3g_token', data.token);
+                    localStorage.setItem('t3g_cliente', JSON.stringify(data.cliente));
+
+                    const rol = data.cliente.rol || 'cliente';
+                    console.log('✅ Login OK. Rol:', rol);
+
+                    if (rol === 'admin') {
+                        window.location.href = '/admin.html';
+                    } else {
+                        // cliente Y demo van al panel cliente
+                        window.location.href = '/cliente.html';
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    errorDiv.textContent = error.message || 'Error de conexión';
+                    errorDiv.style.display = 'block';
+                }
+            });
+        }
+
+        // ============================================
+        // DEMO FORM
+        // ============================================
+        const demoForm = document.getElementById('demoForm');
+        if (demoForm) {
+            demoForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    nombre: document.getElementById('demoName').value.trim(),
+                    email: document.getElementById('demoEmail').value.trim(),
+                    telefono: document.getElementById('demoPhone').value.trim(),
+                    empresa: document.getElementById('demoCompany').value.trim(),
+                    kit_interes: document.getElementById('demoKit').value,
+                    mensaje: document.getElementById('demoMessageInput').value.trim()
+                };
+                const msgDiv = document.getElementById('demoSuccess');
+                try {
+                    const res = await fetch(`${API_BASE}/demo/solicitar`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(result.error || 'Error');
+
+                    msgDiv.textContent = '¡Solicitud enviada! Te contactaremos pronto.';
+                    msgDiv.style.display = 'block';
+                    msgDiv.style.color = '#10b981';
+                    demoForm.reset();
+                } catch (error) {
+                    msgDiv.textContent = error.message || 'Error al enviar';
+                    msgDiv.style.display = 'block';
+                    msgDiv.style.color = '#ef4444';
+                }
+            });
+        }
+
+        // ============================================
+        // CARRITO
+        // ============================================
+        function saveCart() { localStorage.setItem('t3g_cart', JSON.stringify(cart)); }
+
+        function addToCart(nombre, precio) {
+            cart.push({ name: nombre, price: precio, id: Date.now() });
+            saveCart();
+            updateCart();
+            showNotification();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            saveCart();
+            updateCart();
+        }
+
+        function updateCart() {
+            const countEl = document.getElementById('cartCount');
+            const itemsEl = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotal');
+            if (!countEl || !itemsEl || !totalEl) return;
+
+            countEl.textContent = cart.length;
+
+            if (cart.length === 0) {
+                itemsEl.innerHTML = '<p class="cart-empty">Tu carrito está vacío</p>';
+            } else {
+                itemsEl.innerHTML = '';
+                cart.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'cart-item';
+                    const title = document.createElement('div');
+                    title.className = 'cart-item-title';
+                    title.textContent = item.name;
+                    div.appendChild(title);
+                    const price = document.createElement('div');
+                    price.className = 'cart-item-price';
+                    price.textContent = `$${item.price.toFixed(2)} MXN`;
+                    div.appendChild(price);
+                    const removeBtn = document.createElement('div');
+                    removeBtn.className = 'cart-item-remove';
+                    removeBtn.innerHTML = '<i class="fas fa-trash"></i> Eliminar';
+                    removeBtn.onclick = () => removeFromCart(item.id);
+                    div.appendChild(removeBtn);
+                    itemsEl.appendChild(div);
+                });
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalEl.textContent = `$${total.toFixed(2)} MXN`;
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function showNotification() {
+            const n = document.getElementById('notification');
+            if (!n) return;
+            n.classList.add('show');
+            setTimeout(() => n.classList.remove('show'), 3000);
+        }
+
+        function checkout() {
+            if (cart.length === 0) { alert('Agrega productos primero'); return; }
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const itemsList = cart.map(item => `- ${item.name}: $${item.price.toFixed(2)} MXN`).join('\n');
+            const message = `Hola, estoy interesado en:\n\n${itemsList}\n\nTotal: $${total.toFixed(2)} MXN`;
+            window.open(`https://wa.me/524641161649?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // ============================================
+        // MODALES
+        // ============================================
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.body.style.overflow = '';
+            const e = document.getElementById('loginError');
+            if (e) e.style.display = 'none';
+        }
+
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        function updateOnlineStatus() {
+            const b = document.getElementById('offlineBanner');
+            if (b) b.classList.toggle('show', !navigator.onLine);
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (target) {
+                    window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
+                    document.getElementById('navLinks')?.classList.remove('active');
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (!nav) return;
+            if (window.scrollY > 50) {
+                nav.style.backgroundColor = 'rgba(2, 6, 23, 0.95)';
+                nav.style.backdropFilter = 'blur(15px)';
+            } else {
+                nav.style.backgroundColor = 'rgba(2, 6, 23, 0.85)';
+                nav.style.backdropFilter = 'blur(10px)';
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeLoginModal();
+                if (document.getElementById('cartSidebar')?.classList.contains('open')) toggleCart();
+            }
+        });
+
+        window.addEventListener('click', e => {
+            if (e.target.classList.contains('modal')) closeLoginModal();
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(e => console.log('SW:', e));
+            });
+        }
+    </script>
 </body>
 </html>

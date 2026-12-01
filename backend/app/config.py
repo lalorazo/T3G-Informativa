@@ -14,3 +14,6 @@ class Config:
     
     # Email
     DEMO_EMAIL_DESTINO = os.getenv('DEMO_EMAIL_DESTINO', 'lalorzo450@gmail.com')
+    
+    # Frontend (para links de demo)
+    FRONTEND_URL = os.getenv('FRONTEND_URL', '')
